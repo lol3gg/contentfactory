@@ -37,7 +37,6 @@ import { evaluateIdea } from '../lib/idea-eval'
 import { uid } from '../lib/format'
 import { ensurePublishPackage } from '../lib/publish-pack'
 import { publishApprovedVideo, syncStatsDemo } from '../lib/social-api'
-import { firebaseConfigured } from '../lib/firebase'
 import {
   loadFactoryStateFromCloud,
   pushFactoryStateToCloud,
@@ -91,12 +90,12 @@ export interface PersonalVideoInput {
 }
 
 function cloudSyncErrorHint(err: unknown): string {
-  const code = (err as { code?: string })?.code
-  if (code === 'PERMISSION_DENIED') {
-    return 'Regole RTDB non pubblicate: apri la console Firebase e applica database.rules.json (workspaces).'
+  const msg = err instanceof Error ? err.message : ''
+  if (msg.includes('SUPABASE') || msg.includes('503')) {
+    return 'Manca Supabase su Vercel (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY).'
   }
-  if (typeof code === 'string' && code) return code
-  return 'Connessione Firebase non riuscita.'
+  if (typeof (err as { code?: string })?.code === 'string') return (err as { code: string }).code
+  return 'Sync workspace via /api/workspace non riuscito.'
 }
 
 interface FactoryContextValue {
@@ -220,9 +219,7 @@ export function FactoryProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<FactoryState>(() =>
     withTelegramFromEnv(loadState() ?? createInitialState()),
   )
-  const [cloudSync, setCloudSync] = useState<CloudSyncStatus>(() =>
-    firebaseConfigured() ? 'loading' : 'off',
-  )
+  const [cloudSync, setCloudSync] = useState<CloudSyncStatus>('loading')
   const [cloudSyncHint, setCloudSyncHint] = useState('')
   const skipCloudPush = useRef(true)
   const cloudSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -232,12 +229,6 @@ export function FactoryProvider({ children }: { children: ReactNode }) {
 
     const boot = async () => {
       await refreshTelegramServerStatus()
-      if (!firebaseConfigured()) {
-        setCloudSync('off')
-        skipCloudPush.current = false
-        return
-      }
-
       setCloudSync('loading')
       try {
         const remote = await loadFactoryStateFromCloud()
@@ -275,7 +266,7 @@ export function FactoryProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     saveState(state)
-    if (!firebaseConfigured() || skipCloudPush.current) return
+    if (skipCloudPush.current || cloudSync !== 'live') return
     if (cloudSaveTimer.current) clearTimeout(cloudSaveTimer.current)
     cloudSaveTimer.current = setTimeout(() => {
       void pushFactoryStateToCloud(state)
@@ -285,7 +276,7 @@ export function FactoryProvider({ children }: { children: ReactNode }) {
     return () => {
       if (cloudSaveTimer.current) clearTimeout(cloudSaveTimer.current)
     }
-  }, [state])
+  }, [state, cloudSync])
 
   const brandVideos = useMemo(
     () => state.videos.filter((v) => v.brandId === state.activeBrandId),

@@ -12,6 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.86.2",
     "busboy": "^1.6.0",
     "firebase": "^13.5.1",
     "firebase-admin": "^13.10.0",

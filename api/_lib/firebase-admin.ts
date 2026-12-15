@@ -5,9 +5,22 @@ import { getStorage, type Storage } from 'firebase-admin/storage'
 import { firebaseDatabaseUrl, firebaseStorageBucket } from './server-env.js'
 
 function loadServiceAccount(): Record<string, unknown> {
-  const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim()
   if (!raw) throw new Error('FIREBASE_SERVICE_ACCOUNT_JSON mancante')
-  return JSON.parse(raw) as Record<string, unknown>
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    parsed = JSON.parse(Buffer.from(raw, 'base64').toString('utf8'))
+  }
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error('FIREBASE_SERVICE_ACCOUNT_JSON non valido')
+  }
+  const sa = parsed as Record<string, unknown>
+  if (typeof sa.private_key === 'string') {
+    sa.private_key = sa.private_key.replace(/\\n/g, '\n')
+  }
+  return sa
 }
 
 export function adminConfigured(): boolean {

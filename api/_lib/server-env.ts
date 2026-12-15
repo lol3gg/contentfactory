@@ -42,6 +42,18 @@ export function telegramWebhookSecret(brandId: BrandId): string {
   return env(WEBHOOK_SECRET_ENV[brandId]) || env('TELEGRAM_WEBHOOK_SECRET')
 }
 
+export function supabaseUrl(): string {
+  return env('SUPABASE_URL')
+}
+
+export function supabaseServiceRoleKey(): string {
+  return env('SUPABASE_SERVICE_ROLE_KEY')
+}
+
+export function supabaseStorageBucket(): string {
+  return env('SUPABASE_STORAGE_BUCKET') || 'content-factory'
+}
+
 export function firebaseStorageBucket(): string {
   return env('FIREBASE_STORAGE_BUCKET') || 'content-factory-46bfc.firebasestorage.app'
 }

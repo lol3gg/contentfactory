@@ -1,13 +1,9 @@
 import { useEffect, useState } from 'react'
-import { firebaseConfigured } from '../../lib/firebase'
 import { elevenlabsStatus } from '../../lib/elevenlabs-client'
 import { workspaceSyncStatus } from '../../lib/firebase-status-client'
 import { heygenStatus } from '../../lib/heygen-client'
 import { refreshTelegramServerStatus } from '../../lib/telegram-client'
 import { useFactory, type CloudSyncStatus } from '../../store/FactoryContext'
-
-const RTDB_RULES_URL =
-  'https://console.firebase.google.com/project/content-factory-46bfc/database/content-factory-46bfc-default-rtdb/rules'
 
 function cloudLabel(s: CloudSyncStatus): string {
   if (s === 'live') return 'Sync attivo'
@@ -32,13 +28,13 @@ export function SystemStatusBar() {
   })
   const [tgReady, setTgReady] = useState(false)
   const [localApi, setLocalApi] = useState(false)
-  const [fbServer, setFbServer] = useState(false)
+  const [sbServer, setSbServer] = useState(false)
 
   useEffect(() => {
     setLocalApi(import.meta.env.DEV)
     void elevenlabsStatus().then((s) => setEleven(s.configured))
     void heygenStatus().then(setHeygen)
-    void workspaceSyncStatus().then((s) => setFbServer(s.admin))
+    void workspaceSyncStatus().then((s) => setSbServer(s.admin))
     const refresh = () =>
       void refreshTelegramServerStatus().then((s) => setTgReady(Boolean(s.ready && s.chatConfigured)))
     refresh()
@@ -46,14 +42,19 @@ export function SystemStatusBar() {
       refresh()
       void elevenlabsStatus().then((s) => setEleven(s.configured))
       void heygenStatus().then(setHeygen)
-      void workspaceSyncStatus().then((s) => setFbServer(s.admin))
+      void workspaceSyncStatus().then((s) => setSbServer(s.admin))
     }, 60_000)
     return () => clearInterval(t)
   }, [])
 
-  const fbConfigured = firebaseConfigured()
-  const fbOk: boolean | 'warn' | 'off' =
-    !fbConfigured ? 'off' : cloudSync === 'live' ? true : cloudSync === 'error' ? false : 'warn'
+  const sbOk: boolean | 'warn' | 'off' =
+    cloudSync === 'live' && sbServer
+      ? true
+      : cloudSync === 'error' || (cloudSync === 'live' && !sbServer)
+        ? false
+        : cloudSync === 'loading'
+          ? 'warn'
+          : 'off'
 
   const heygenOk: boolean | 'warn' | 'off' = !heygen.configured
     ? 'off'
@@ -83,13 +84,8 @@ export function SystemStatusBar() {
         {localApi && <span className="tiny muted">API locale → proxy Vercel</span>}
       </div>
       <div className="cf-status-pills">
-        <span className={pillClass(fbOk)} title="Firebase Realtime Database">
-          Firebase ·{' '}
-          {fbConfigured
-            ? fbServer
-              ? `${cloudLabel(cloudSync)} (server)`
-              : cloudLabel(cloudSync)
-            : 'non configurato'}
+        <span className={pillClass(sbOk)} title="Supabase via /api/workspace (server)">
+          Supabase · {sbServer ? `${cloudLabel(cloudSync)} (server)` : cloudLabel(cloudSync)}
         </span>
         <span className={pillClass(eleven)} title="ElevenLabs TTS (server)">
           ElevenLabs · {eleven ? 'collegato' : 'mancante'}
@@ -101,19 +97,10 @@ export function SystemStatusBar() {
           Telegram · {tgReady ? 'live' : 'demo / env'}
         </span>
       </div>
-      {fbConfigured && cloudSync === 'error' && !fbServer && (
+      {cloudSync === 'error' && (
         <p className="tiny cf-status-hint">
-          {cloudSyncHint || 'Firebase sync fallito.'} Soluzione A:{' '}
-          <a href={RTDB_RULES_URL} target="_blank" rel="noreferrer">
-            pubblica regole RTDB
-          </a>{' '}
-          (<code>database.rules.json</code>). Soluzione B (consigliata): aggiungi{' '}
-          <code>FIREBASE_SERVICE_ACCOUNT_JSON</code> su Vercel → sync via <code>/api/workspace</code> senza regole aperte.
-        </p>
-      )}
-      {fbConfigured && !fbServer && cloudSync !== 'live' && cloudSync !== 'off' && (
-        <p className="tiny cf-status-hint muted">
-          HeyGen: imposta <code>HEYGEN_API_KEY</code> in Vercel (Settings → API HeyGen).
+          {cloudSyncHint || 'Sync fallito.'} Imposta <code>SUPABASE_URL</code> e{' '}
+          <code>SUPABASE_SERVICE_ROLE_KEY</code> su Vercel. Nessun accesso diretto dal browser.
         </p>
       )}
     </section>

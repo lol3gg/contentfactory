@@ -1,55 +1,71 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { json } from '../_lib/http.js'
+import { json, requireWorkspaceAccess } from '../_lib/http.js'
 import {
   loadWorkspaceState,
   saveWorkspaceState,
-  workspaceAdminReady,
-} from '../_lib/workspace-rtdb.js'
+  workspaceServerReady,
+} from '../_lib/workspace-store.js'
 
 function opName(req: VercelRequest): string {
   const q = req.query.op
   if (Array.isArray(q) && q[0]) return String(q[0])
   if (typeof q === 'string' && q) return q
-  return 'status'
+  const path = String(req.url ?? '').split('?')[0] ?? ''
+  const after = path.replace(/^\/api\/workspace\/?/i, '')
+  const first = after.split('/').filter(Boolean)[0] ?? ''
+  return first
+}
+
+function readStateBody(req: VercelRequest): Record<string, unknown> | null {
+  const body = (typeof req.body === 'string' ? JSON.parse(req.body) : req.body) as {
+    state?: Record<string, unknown>
+  } | null
+  if (!body?.state || typeof body.state !== 'object') return null
+  return body.state
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const op = opName(req)
+  const isStateOp = op === '' || op === 'state'
 
   if (op === 'status' && req.method === 'GET') {
     return json(res, 200, {
-      admin: workspaceAdminReady(),
-      mode: workspaceAdminReady() ? 'server' : 'client',
+      admin: workspaceServerReady(),
+      mode: workspaceServerReady() ? 'supabase' : 'none',
+      provider: 'supabase',
     })
   }
 
-  if (op === 'state' && req.method === 'GET') {
-    if (!workspaceAdminReady()) {
-      return json(res, 503, { error: 'FIREBASE_SERVICE_ACCOUNT_JSON non configurata su Vercel' })
+  if (!requireWorkspaceAccess(req, res)) return
+
+  if (isStateOp && req.method === 'GET') {
+    if (!workspaceServerReady()) {
+      return json(res, 503, { error: 'SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY non configurati su Vercel' })
     }
     try {
       const data = await loadWorkspaceState()
       return json(res, 200, data)
     } catch (e) {
-      return json(res, 502, { error: e instanceof Error ? e.message : 'load failed' })
+      return json(res, 502, { error: 'workspace load failed' })
     }
   }
 
-  if (op === 'state' && req.method === 'POST') {
-    if (!workspaceAdminReady()) {
-      return json(res, 503, { error: 'FIREBASE_SERVICE_ACCOUNT_JSON non configurata su Vercel' })
+  if (isStateOp && (req.method === 'PUT' || req.method === 'POST')) {
+    if (!workspaceServerReady()) {
+      return json(res, 503, { error: 'SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY non configurati su Vercel' })
     }
-    const body = (typeof req.body === 'string' ? JSON.parse(req.body) : req.body) as {
-      state?: Record<string, unknown>
-    }
-    if (!body?.state || typeof body.state !== 'object') {
-      return json(res, 400, { error: 'state obbligatorio' })
-    }
+    let state: Record<string, unknown> | null
     try {
-      await saveWorkspaceState(body.state)
+      state = readStateBody(req)
+    } catch {
+      return json(res, 400, { error: 'JSON non valido' })
+    }
+    if (!state) return json(res, 400, { error: 'state obbligatorio' })
+    try {
+      await saveWorkspaceState(state)
       return json(res, 200, { ok: true })
-    } catch (e) {
-      return json(res, 502, { error: e instanceof Error ? e.message : 'save failed' })
+    } catch {
+      return json(res, 502, { error: 'workspace save failed' })
     }
   }
 

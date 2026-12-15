@@ -1,11 +1,9 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { randomUUID } from 'node:crypto'
 import { json } from '../_lib/http.js'
 import { parseMultipart } from '../_lib/multipart.js'
-import { uploadVideoMp4 } from '../_lib/storage-upload.js'
-import { adminStorage } from '../_lib/firebase-admin.js'
-import { firebaseStorageBucket } from '../_lib/server-env.js'
+import { uploadPublicObject, uploadVideoMp4 } from '../_lib/storage-upload.js'
 import { isBrandId } from '../_lib/types.js'
-import { randomUUID } from 'node:crypto'
 import { publicError } from '../_lib/public-error.js'
 
 export const config = { api: { bodyParser: false } }
@@ -25,14 +23,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const url = await uploadVideoMp4(brand, parsed.file.buffer, parsed.file.filename || 'source.mp4')
       return json(res, 200, { url })
     }
-    const bucket = adminStorage().bucket(firebaseStorageBucket())
     const path = `avatars/${brand}/${randomUUID()}-${(parsed.file.filename || 'photo.jpg').replace(/[^\w.-]+/g, '_')}`
-    const file = bucket.file(path)
-    await file.save(parsed.file.buffer, {
-      metadata: { contentType: parsed.file.mimeType || 'image/jpeg', cacheControl: 'public,max-age=31536000' },
-    })
-    await file.makePublic()
-    return json(res, 200, { url: `https://storage.googleapis.com/${bucket.name}/${path}` })
+    const url = await uploadPublicObject(path, parsed.file.buffer, parsed.file.mimeType || 'image/jpeg')
+    return json(res, 200, { url })
   } catch (error) {
     return json(res, 500, { error: publicError(error) })
   }

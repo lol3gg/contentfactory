@@ -23,7 +23,7 @@ export async function workspaceUsesAdminSync(): Promise<boolean> {
 }
 
 export async function loadFactoryStateViaWorkspaceApi(): Promise<FactoryState | null> {
-  const res = await fetch('/api/workspace/state')
+  const res = await fetch('/api/workspace', { method: 'GET' })
   if (res.status === 503) return null
   if (!res.ok) throw new Error(`workspace load ${res.status}`)
   const data = (await res.json()) as WorkspacePayload | null
@@ -32,8 +32,8 @@ export async function loadFactoryStateViaWorkspaceApi(): Promise<FactoryState | 
 }
 
 export async function pushFactoryStateViaWorkspaceApi(state: FactoryState): Promise<void> {
-  const res = await fetch('/api/workspace/state', {
-    method: 'POST',
+  const res = await fetch('/api/workspace', {
+    method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ state: stateForPersistence(state) }),
   })
@@ -50,7 +50,7 @@ export function subscribeFactoryStateViaWorkspaceApi(
   const tick = async () => {
     if (stopped) return
     try {
-      const res = await fetch('/api/workspace/state')
+      const res = await fetch('/api/workspace', { method: 'GET' })
       if (!res.ok) return
       const data = (await res.json()) as WorkspacePayload | null
       if (!data?.state) return

@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
-import { adminDb } from './firebase-admin.js'
 import { getAvatarProvider } from './avatar-provider.js'
 import { publicError } from './public-error.js'
 import { workspaceId } from './server-env.js'
 import { elevenConfigured, speechToSpeech } from './elevenlabs.js'
 import { uploadPublicObject } from './storage-upload.js'
 import { patchWorkspaceState } from './workspace-patch.js'
+import { supabaseAdmin } from './supabase-server.js'
+import { workspaceServerReady } from './workspace-store.js'
 import type { BrandId } from './types.js'
 
 export interface AvatarJob {
@@ -30,10 +31,6 @@ export interface AvatarJob {
   updatedAt: string
 }
 
-function col() {
-  return adminDb().collection('workspaces').doc(workspaceId()).collection('avatarJobs')
-}
-
 function clean(job: AvatarJob): AvatarJob {
   return {
     ...job,
@@ -42,13 +39,30 @@ function clean(job: AvatarJob): AvatarJob {
 }
 
 export async function saveJob(job: AvatarJob): Promise<void> {
-  await col().doc(job.id).set(clean(job))
+  if (!workspaceServerReady()) throw new Error('Supabase non configurato')
+  const { error } = await supabaseAdmin().from('cf_avatar_job').upsert(
+    {
+      id: job.id,
+      workspace_id: workspaceId(),
+      payload: clean(job),
+      updated_at: job.updatedAt,
+    },
+    { onConflict: 'id' },
+  )
+  if (error) throw error
 }
 
 export async function readJob(id: string): Promise<AvatarJob | null> {
-  const snap = await col().doc(id).get()
-  if (!snap.exists) return null
-  return snap.data() as AvatarJob
+  if (!workspaceServerReady()) return null
+  const { data, error } = await supabaseAdmin()
+    .from('cf_avatar_job')
+    .select('payload')
+    .eq('workspace_id', workspaceId())
+    .eq('id', id)
+    .maybeSingle()
+  if (error) throw error
+  if (!data?.payload) return null
+  return data.payload as AvatarJob
 }
 
 export function newJob(input: {
