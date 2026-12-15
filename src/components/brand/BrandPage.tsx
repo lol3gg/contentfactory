@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { BRANDS } from '../../data/brands'
 import { BEAUTY_COLORS } from '../../data/beauty-colors'
+import { pickAvatarInsert } from '../../lib/avatar-insert'
 import { brandFeed, STATUS_LABEL } from '../../lib/brand-feed'
 import { buildCoverage, unpublishedIdeas } from '../../lib/idea-coverage'
 import { formatWhen } from '../../lib/format'
@@ -35,6 +36,7 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
   const queued = items.filter((item) => item.status !== 'pubblicato')
   const coverage = buildCoverage(unpublishedIdeas(brandId, state, queue))
   const proposals = (state.proposals ?? []).filter((proposal) => proposal.brandId === brandId)
+  const avatarInsert = pickAvatarInsert(2, (state.avatarClips ?? []).filter((clip) => clip.brandId === brandId))
 
   return (
     <div className="px px-brand" data-brand={brandId} style={{ ['--accent' as string]: accent, ['--brand-heading' as string]: heading }}>
@@ -63,6 +65,9 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
       <BrandIdentityReadonly brandId={brandId} />
 
       <section className="px-panel">
+        {avatarInsert && (
+          <p className="px-note">Montaggio: ogni 3 video entra «{avatarInsert.title}» ({avatarInsert.durationSec}s, crossfade).</p>
+        )}
         <header className="px-section-head">
           <h3>Video pubblicati</h3>
           <Sparkline values={trendSeries(roll.views, roll.trend)} color={accent} />

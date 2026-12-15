@@ -1,4 +1,6 @@
+import { adminDb } from './firebase-admin.js'
 import { sendMessage } from './telegram-server.js'
+import { workspaceId } from './server-env.js'
 import { loadWorkspaceState } from './workspace-state.js'
 import { patchWorkspaceState } from './workspace-patch.js'
 import { publicError } from './public-error.js'
@@ -124,6 +126,12 @@ export async function runBeautyAnalytics(): Promise<{ ok: boolean; created: numb
       const fromLlm = await llmProposal(video, at).catch(() => null)
       if (fromLlm) mode = 'llm'
       fresh.push(fromLlm ?? ruleProposal(video, at))
+    }
+    if (fresh.length) {
+      const batch = adminDb().batch()
+      const folder = adminDb().collection('workspaces').doc(workspaceId()).collection('proposals')
+      for (const item of fresh) batch.set(folder.doc(item.id), item)
+      await batch.commit()
     }
     await patchWorkspaceState((current) => {
       const proposals = Array.isArray(current.proposals) ? [...(current.proposals as Proposal[])] : []

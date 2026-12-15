@@ -223,7 +223,7 @@ export function CopyStudio() {
           </div>
         )}
         <p className="px-note">
-          La voce resta l’audio originale del video, così parole e tempi non cambiano. HeyGen fa solo il lip-sync del look scelto.
+          La voce italiana configurata sul server viene applicata all’audio originale, così parole e tempi restano. HeyGen fa il lip-sync del look scelto.
         </p>
         <label>
           Titolo

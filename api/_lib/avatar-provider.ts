@@ -44,6 +44,7 @@ export function avatarMissing(): string[] {
   const id = (process.env.AVATAR_PROVIDER ?? 'heygen').trim() || 'heygen'
   if (id !== 'heygen') missing.push('AVATAR_PROVIDER=heygen')
   if (!process.env.HEYGEN_API_KEY?.trim()) missing.push('HEYGEN_API_KEY')
+  if (!process.env.ELEVENLABS_API_KEY?.trim()) missing.push('ELEVENLABS_API_KEY')
   if (!process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim()) missing.push('FIREBASE_SERVICE_ACCOUNT_JSON')
   return missing
 }

@@ -3,6 +3,7 @@ import { adminDb } from './firebase-admin.js'
 import { getAvatarProvider } from './avatar-provider.js'
 import { publicError } from './public-error.js'
 import { workspaceId } from './server-env.js'
+import { elevenConfigured, speechToSpeech } from './elevenlabs.js'
 import { uploadPublicObject } from './storage-upload.js'
 import { patchWorkspaceState } from './workspace-patch.js'
 import type { BrandId } from './types.js'
@@ -24,7 +25,7 @@ export interface AvatarJob {
   outputUrl: string
   durationSec: number
   error: string
-  voiceMode: 'source-audio'
+  voiceMode: 'source-audio' | 'elevenlabs-sts'
   createdAt: string
   updatedAt: string
 }
@@ -125,10 +126,21 @@ export async function advanceJob(job: AvatarJob): Promise<AvatarJob> {
       }
       current = touch(current, { phase: 'rendering' })
     }
+    if (current.phase === 'rendering' && current.voiceMode !== 'elevenlabs-sts') {
+      if (!elevenConfigured()) throw new Error('Voce italiana non configurata')
+      const source = await fetch(current.videoUrl)
+      if (!source.ok) throw new Error('Video sorgente non leggibile')
+      const bytes = Buffer.from(await source.arrayBuffer())
+      const voice = await speechToSpeech(bytes, 'source.mp4', source.headers.get('content-type') || 'video/mp4')
+      const audioUrl = await uploadPublicObject(`avatars/${current.brandId}/${current.id}-voice.mp3`, voice, 'audio/mpeg')
+      current = touch(current, { audioUrl, voiceMode: 'elevenlabs-sts', status: 'processing' })
+      await saveJob(current)
+      return current
+    }
     if (current.phase === 'rendering' && !current.providerVideoId) {
       const videoId = await provider.startVideo({
         lookId: current.lookId,
-        audioUrl: current.audioUrl || current.videoUrl,
+        audioUrl: current.audioUrl,
         title: current.title,
       })
       current = touch(current, { providerVideoId: videoId, status: 'processing' })

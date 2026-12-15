@@ -66,7 +66,7 @@ Tutte richiedono `x-api-key: <CF_AGENT_API_KEY>`.
 | `AVATAR_PROVIDER` | Default `heygen`. Altro valore = non configurato, finché non si aggiunge un adapter. |
 | `CRON_SECRET` | Bearer del cron Vercel su `/api/agent/analytics`. |
 | `XAI_API_KEY` o `OPENAI_API_KEY` | Opzionali. Senza, l’agente usa solo le regole. |
-| `ELEVENLABS_API_KEY` / `ELEVENLABS_VOICE_ID` | Non usate nel render. HeyGen riceve `audio_url` del video originale, così parole e tempi restano quelli della ripresa. |
+| `ELEVENLABS_API_KEY` / `ELEVENLABS_VOICE_ID` | Speech-to-speech sulla traccia originale (parole e tempi restano). L’MP3 risultante è l’`audio_url` di HeyGen. |
 
 ## Webhook Telegram
 
