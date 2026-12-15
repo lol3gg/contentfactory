@@ -46,6 +46,13 @@ export function firebaseStorageBucket(): string {
   return env('FIREBASE_STORAGE_BUCKET') || 'content-factory-46bfc.firebasestorage.app'
 }
 
+export function firebaseDatabaseUrl(): string {
+  return (
+    env('FIREBASE_DATABASE_URL') ||
+    'https://content-factory-46bfc-default-rtdb.firebaseio.com'
+  )
+}
+
 export function workspaceId(): string {
   return env('FIREBASE_WORKSPACE_ID') || 'main'
 }

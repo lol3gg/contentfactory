@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { firebaseConfigured } from '../../lib/firebase'
 import { elevenlabsStatus } from '../../lib/elevenlabs-client'
+import { workspaceSyncStatus } from '../../lib/firebase-status-client'
 import { heygenStatus } from '../../lib/heygen-client'
 import { refreshTelegramServerStatus } from '../../lib/telegram-client'
 import { useFactory, type CloudSyncStatus } from '../../store/FactoryContext'
@@ -31,11 +32,13 @@ export function SystemStatusBar() {
   })
   const [tgReady, setTgReady] = useState(false)
   const [localApi, setLocalApi] = useState(false)
+  const [fbServer, setFbServer] = useState(false)
 
   useEffect(() => {
     setLocalApi(import.meta.env.DEV)
     void elevenlabsStatus().then((s) => setEleven(s.configured))
     void heygenStatus().then(setHeygen)
+    void workspaceSyncStatus().then((s) => setFbServer(s.admin))
     const refresh = () =>
       void refreshTelegramServerStatus().then((s) => setTgReady(Boolean(s.ready && s.chatConfigured)))
     refresh()
@@ -43,6 +46,7 @@ export function SystemStatusBar() {
       refresh()
       void elevenlabsStatus().then((s) => setEleven(s.configured))
       void heygenStatus().then(setHeygen)
+      void workspaceSyncStatus().then((s) => setFbServer(s.admin))
     }, 60_000)
     return () => clearInterval(t)
   }, [])
@@ -51,12 +55,16 @@ export function SystemStatusBar() {
   const fbOk: boolean | 'warn' | 'off' =
     !fbConfigured ? 'off' : cloudSync === 'live' ? true : cloudSync === 'error' ? false : 'warn'
 
-  const heygenOk = heygen.configured && heygen.live
+  const heygenOk: boolean | 'warn' | 'off' = !heygen.configured
+    ? 'off'
+    : heygen.live
+      ? true
+      : 'warn'
   const heygenLabel = !heygen.configured
-    ? 'mancante'
+    ? 'aggiungi API key'
     : heygen.live
       ? 'collegato'
-      : 'chiave / API'
+      : 'chiave non valida'
 
   return (
     <section className="cf-status-bar panel pad" aria-label="Stato servizi">
@@ -76,7 +84,12 @@ export function SystemStatusBar() {
       </div>
       <div className="cf-status-pills">
         <span className={pillClass(fbOk)} title="Firebase Realtime Database">
-          Firebase · {fbConfigured ? cloudLabel(cloudSync) : 'non configurato'}
+          Firebase ·{' '}
+          {fbConfigured
+            ? fbServer
+              ? `${cloudLabel(cloudSync)} (server)`
+              : cloudLabel(cloudSync)
+            : 'non configurato'}
         </span>
         <span className={pillClass(eleven)} title="ElevenLabs TTS (server)">
           ElevenLabs · {eleven ? 'collegato' : 'mancante'}
@@ -88,14 +101,19 @@ export function SystemStatusBar() {
           Telegram · {tgReady ? 'live' : 'demo / env'}
         </span>
       </div>
-      {fbConfigured && cloudSync === 'error' && (
+      {fbConfigured && cloudSync === 'error' && !fbServer && (
         <p className="tiny cf-status-hint">
-          {cloudSyncHint || 'Firebase sync fallito.'}{' '}
+          {cloudSyncHint || 'Firebase sync fallito.'} Soluzione A:{' '}
           <a href={RTDB_RULES_URL} target="_blank" rel="noreferrer">
-            Apri regole RTDB
+            pubblica regole RTDB
           </a>{' '}
-          e pubblica il JSON da <code>database.rules.json</code> (cartella <code>workspaces/$id</code> read/write). Poi{' '}
-          <code>firebase deploy --only database</code> oppure Incolla in console.
+          (<code>database.rules.json</code>). Soluzione B (consigliata): aggiungi{' '}
+          <code>FIREBASE_SERVICE_ACCOUNT_JSON</code> su Vercel → sync via <code>/api/workspace</code> senza regole aperte.
+        </p>
+      )}
+      {fbConfigured && !fbServer && cloudSync !== 'live' && cloudSync !== 'off' && (
+        <p className="tiny cf-status-hint muted">
+          HeyGen: imposta <code>HEYGEN_API_KEY</code> in Vercel (Settings → API HeyGen).
         </p>
       )}
     </section>

@@ -228,7 +228,7 @@ export function FactoryProvider({ children }: { children: ReactNode }) {
   const cloudSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    let unsub: ReturnType<typeof subscribeFactoryStateFromCloud> = null
+    let unsub: (() => void) | null = null
 
     const boot = async () => {
       await refreshTelegramServerStatus()
@@ -251,7 +251,7 @@ export function FactoryProvider({ children }: { children: ReactNode }) {
         }
         setCloudSync('live')
 
-        unsub = subscribeFactoryStateFromCloud(
+        unsub = await subscribeFactoryStateFromCloud(
           (next) => {
             if (!next) return
             setState(withTelegramFromEnv(next))
