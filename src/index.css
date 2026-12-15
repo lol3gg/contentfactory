@@ -2588,6 +2588,27 @@ h1, h2, h3, h4 { font-stretch: 100%; }
 .cf-sidebar-min .brand-mark span { display: none; }
 .cf-topbar-min { padding: 1.25rem 2rem; border-bottom: 1px solid #e8ecf1; background: #fff; }
 .cf-topbar-min h1 { margin: 0; font-size: 1.35rem; font-weight: 600; color: #0f172a; }
+
+.cf-status-bar { margin-bottom: 1rem; }
+.cf-status-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1rem; margin-bottom: 0.65rem; }
+.cf-status-title { font-weight: 600; font-size: 0.9rem; color: #0f172a; }
+.cf-status-link { color: #2563eb; text-decoration: none; }
+.cf-status-link:hover { text-decoration: underline; }
+.cf-status-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.cf-pill {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+}
+.cf-pill-ok { border-color: #86efac; background: #f0fdf4; color: #166534; }
+.cf-pill-warn { border-color: #fde68a; background: #fffbeb; color: #92400e; }
+.cf-pill-bad { border-color: #fecaca; background: #fef2f2; color: #991b1b; }
+.cf-pill-off { border-color: #e2e8f0; background: #f1f5f9; color: #64748b; }
+.cf-status-hint { margin: 0.65rem 0 0; color: #64748b; }
 .cf-page { padding: 1.5rem 2rem 2.5rem; max-width: 1200px; }
 .cf-hero-row { display: flex; align-items: center; gap: 1rem; }
 .cf-hero h2 { margin: 0; }
