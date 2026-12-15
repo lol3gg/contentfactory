@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "workspaces": {
+      "main": {
+        ".read": true,
+        ".write": true
+      }
+    }
+  }
+}
