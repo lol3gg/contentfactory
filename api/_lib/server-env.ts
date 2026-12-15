@@ -57,3 +57,11 @@ export function vercelProductionUrl(): string {
 export function telegramConfigured(brandId: BrandId): boolean {
   return Boolean(telegramBotToken(brandId) && telegramChatId())
 }
+
+export function elevenlabsApiKey(): string {
+  return env('ELEVENLABS_API_KEY')
+}
+
+export function elevenlabsDefaultVoiceId(): string {
+  return env('ELEVENLABS_VOICE_ID')
+}

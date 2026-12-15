@@ -24,6 +24,10 @@
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | JSON service account (Firebase Console → Project settings → Service accounts) |
 | `FIREBASE_STORAGE_BUCKET` | `content-factory-46bfc.firebasestorage.app` |
 | `FIREBASE_WORKSPACE_ID` | `main` |
+| `ELEVENLABS_API_KEY` | TTS ElevenLabs (Secret, mai nel client) |
+| `ELEVENLABS_VOICE_ID` | Voce default (opzionale) |
+
+**ElevenLabs:** `GET /api/elevenlabs/status` (pubblico, solo `configured`), `POST /api/elevenlabs/tts` e `GET /api/elevenlabs/voices` con `x-api-key: CF_AGENT_API_KEY`.
 
 Rimuovi da Vercel tutte le `VITE_TELEGRAM_*` se ancora presenti.
 

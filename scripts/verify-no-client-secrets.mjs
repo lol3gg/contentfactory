@@ -7,6 +7,9 @@ const banned = [
   /\d{8,10}:[A-Za-z0-9_-]{30,}/,
   /api\.telegram\.org\/bot/,
   /VITE_TELEGRAM_.*BOT_TOKEN/,
+  /sk_[a-f0-9]{20,}/i,
+  /xi-api-key/i,
+  /api\.elevenlabs\.io/,
 ]
 
 let failed = false
