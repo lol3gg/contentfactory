@@ -19,8 +19,8 @@ export const BRANDS: Record<BrandId, BrandConfig> = {
   },
   'manny-flow': {
     id: 'manny-flow',
-    name: 'Maniflow',
-    shortName: 'Maniflow',
+    name: 'Manny Flow',
+    shortName: 'Manny Flow',
     tagline: 'Gestionale imprese edili',
     audience: 'Titolari di imprese edili',
     accent: '#F37021',

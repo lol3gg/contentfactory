@@ -116,7 +116,7 @@ function applyLoopScopeOnce(state: FactoryState): FactoryState {
 
 function normalizeActiveTab(state: FactoryState): FactoryState['activeTab'] {
   const t = state.activeTab as string
-  if (t === 'dashboard' || t === 'beauty-suite' || t === 'manny-flow' || t === 'devology') return t
+  if (t === 'dashboard' || t === 'copy' || t === 'beauty-suite' || t === 'manny-flow' || t === 'devology') return t
   if (t === 'brand' || t === 'agents' || t === 'messenger' || t === 'connections') return state.activeBrandId
   return 'dashboard'
 }
@@ -125,7 +125,7 @@ function normalizeState(state: FactoryState): FactoryState {
   const legacy = state.activeTab as string
   const activeTab = normalizeActiveTab(state)
   const activeBrandId =
-    activeTab === 'dashboard' ? state.activeBrandId : (activeTab as BrandId)
+    activeTab === 'dashboard' || activeTab === 'copy' ? state.activeBrandId : (activeTab as BrandId)
 
   const brandView =
     state.brandView ??
@@ -214,6 +214,10 @@ function normalizeState(state: FactoryState): FactoryState {
     pendingTelegramVideoId: keep(state.pendingTelegramVideoId ?? state.pendingMessengerVideoId),
     telegramPlatformPendingId: keep(state.telegramPlatformPendingId),
     telegramTimingPendingId: keep(state.telegramTimingPendingId),
+    agentFeed: Array.isArray(state.agentFeed) ? state.agentFeed : [],
+    proposals: Array.isArray(state.proposals) ? state.proposals : [],
+    plannedIdeas: Array.isArray(state.plannedIdeas) ? state.plannedIdeas : [],
+    avatarClips: Array.isArray(state.avatarClips) ? state.avatarClips : [],
     personal: state.personal
       ? {
           ...defaultsPersonal,

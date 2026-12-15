@@ -49,7 +49,7 @@ export function SalaAgenti() {
           ))}
         </div>
         <p className="tiny muted" style={{ marginTop: 8 }}>
-          Maniflow e Devology: {STANDBY_LABEL}.
+          Manny Flow e Devology: {STANDBY_LABEL}.
         </p>
       </section>
 

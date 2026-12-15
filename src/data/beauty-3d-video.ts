@@ -27,7 +27,7 @@ function isLegacySeed(v: VideoItem): boolean {
 
 /**
  * Tiene solo i video reali nuovi: toglie seed demo e il video 3D di test.
- * Nessun video viene aggiunto: Beauty Suite, Maniflow e Devology partono a 0.
+ * Nessun video viene aggiunto: Beauty Suite, Manny Flow e Devology partono a 0.
  */
 export function keepOnlyRealVideos(videos: VideoItem[]): VideoItem[] {
   return (Array.isArray(videos) ? videos : []).filter((v) => !isLegacySeed(v))

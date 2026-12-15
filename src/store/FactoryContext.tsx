@@ -329,7 +329,7 @@ export function FactoryProvider({ children }: { children: ReactNode }) {
     setState((s) => ({
       ...s,
       activeTab,
-      ...(activeTab !== 'dashboard' ? { activeBrandId: activeTab } : {}),
+      ...(activeTab !== 'dashboard' && activeTab !== 'copy' ? { activeBrandId: activeTab } : {}),
     }))
   }, [])
 

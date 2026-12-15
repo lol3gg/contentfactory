@@ -1,4 +1,4 @@
-import { Clapperboard, LayoutDashboard } from 'lucide-react'
+import { Clapperboard, LayoutDashboard, UserRound } from 'lucide-react'
 import { BRANDS } from '../../data/brands'
 import { useFactory } from '../../store/FactoryContext'
 import type { AppTab, BrandId } from '../../types'
@@ -20,6 +20,8 @@ export function Sidebar() {
           <img className="nav-logo-mark" src={mark} alt="" />
         ) : id === 'dashboard' ? (
           <LayoutDashboard size={18} strokeWidth={2} />
+        ) : id === 'copy' ? (
+          <UserRound size={18} strokeWidth={2} />
         ) : (
           <Clapperboard size={18} strokeWidth={2} />
         )}
@@ -38,6 +40,7 @@ export function Sidebar() {
       <nav className="nav-list" aria-label="Navigazione">
         {item('dashboard', 'Dashboard')}
         {BRANDS_NAV.map((b) => item(b.id, b.label, BRANDS[b.id].logoMark))}
+        {item('copy', 'Copy')}
       </nav>
     </aside>
   )

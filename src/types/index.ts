@@ -7,8 +7,8 @@ export type PlatformStatus = 'to_publish' | 'scheduled' | 'published'
 export type AgentId = 'grok-master' | 'beauty-agent' | 'manny-agent' | 'devology-agent'
 export type AgentRuntimeStatus = 'idle' | 'thinking' | 'working'
 
-/** Sidebar: dashboard globale o uno dei brand */
-export type AppTab = 'dashboard' | BrandId
+/** Sidebar: dashboard globale, un brand, o Copy */
+export type AppTab = 'dashboard' | 'copy' | BrandId
 export type BrandView = 'overview' | 'queue' | 'archive' | 'settings'
 
 export type VideoFormatId = 'motion-2d' | '3d' | 'motion-editorial' | 'infographic' | 'talking-head' | 'split-compare'
@@ -203,6 +203,62 @@ export interface PublishedPerformance {
   completionRate: number
   shares: number
   followersGained: number
+  likes?: number
+}
+
+export interface AgentFeedEntry {
+  id: string
+  at: string
+  from: string
+  to?: string
+  brandId?: BrandId
+  text: string
+  kind: 'status' | 'proposal' | 'chat'
+}
+
+export interface ProposalChange {
+  field: string
+  to: string
+  why: string
+}
+
+export interface AnalyticsProposal {
+  id: string
+  brandId: BrandId
+  videoId: string
+  videoTitle: string
+  at: string
+  status: 'proposed'
+  audience: string
+  summary: string
+  changes: ProposalChange[]
+  source: 'rules' | 'llm'
+}
+
+export interface PlannedIdea {
+  id: string
+  brandId: BrandId
+  title: string
+  note?: string
+  scheduledFor: string
+  status: 'queued' | 'published'
+}
+
+export interface AvatarClip {
+  id: string
+  brandId: BrandId
+  title: string
+  durationSec: number
+  outputUrl: string
+  voiceUrl?: string
+  createdAt: string
+  transition: 'crossfade'
+}
+
+export interface AnalyticsAgentState {
+  status: 'idle' | 'ok' | 'degraded' | 'error'
+  lastRun: string | null
+  summary: string
 }
 
 export interface BrandEditableSettings {
@@ -484,4 +540,9 @@ export interface FactoryState {
   /** TikTok scelto: in attesa della scelta orario (migliore / ora) */
   telegramTimingPendingId?: string | null
   personal: PersonalProfileState
+  agentFeed?: AgentFeedEntry[]
+  proposals?: AnalyticsProposal[]
+  plannedIdeas?: PlannedIdea[]
+  avatarClips?: AvatarClip[]
+  analyticsAgent?: AnalyticsAgentState
 }

@@ -26,6 +26,7 @@ export function readPerformance(video: VideoItem): PublishedPerformance {
     completionRate: video.performance?.completionRate ?? video.analytics?.completionRate?.value ?? 0,
     shares: video.performance?.shares ?? video.analytics?.shares?.value ?? 0,
     followersGained: video.performance?.followersGained ?? 0,
+    likes: video.performance?.likes ?? 0,
   }
 }
 
