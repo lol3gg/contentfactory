@@ -2662,7 +2662,12 @@ h1, h2, h3, h4 { font-stretch: 100%; }
 }
 .sidebar.cf-sidebar-min .nav-btn.active { box-shadow: inset 2px 0 0 #1c1917; }
 .sidebar.cf-sidebar-min .brand-mark strong { color: #1c1917; }
-.nav-logo-mark { width: 22px; height: 22px; object-fit: contain; }
+.nav-logo-mark {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
 .cf-topbar-min { background: transparent; border: 0; padding: 1.75rem 2rem 0.25rem; }
 .cf-topbar-min h1 { font-family: var(--font-body); font-weight: 600; letter-spacing: -0.03em; color: #1c1917; }
 .cf-page { padding-top: 1.25rem; }

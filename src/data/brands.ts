@@ -28,6 +28,9 @@ export const BRANDS: Record<BrandId, BrandConfig> = {
     accentSoft: 'rgba(243, 112, 33, 0.14)',
     inkOnAccent: '#FFFFFF',
     dailyTarget: 0,
+    logoSrc: '/logo-manny-flow-mark.png',
+    logoFallback: '/logo-manny-flow-mark.png',
+    logoMark: '/logo-manny-flow-mark.png',
   },
   devology: {
     id: 'devology',
@@ -42,6 +45,7 @@ export const BRANDS: Record<BrandId, BrandConfig> = {
     dailyTarget: 0,
     logoSrc: '/logo-devology.png',
     logoFallback: '/logo-devology.svg',
+    logoMark: '/logo-devology-icon.png',
   },
 }
 
