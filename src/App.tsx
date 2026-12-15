@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { BrandPage } from './components/brand/BrandPage'
+import { CopyStudio } from './components/copy/CopyStudio'
 import { GlobalDashboard } from './components/dashboard/GlobalDashboard'
 import { SystemStatusBar } from './components/dashboard/SystemStatusBar'
 import { Sidebar } from './components/layout/Sidebar'
@@ -34,6 +35,7 @@ function Shell() {
           <SystemStatusBar />
         </div>
         {state.activeTab === 'dashboard' && <GlobalDashboard />}
+        {state.activeTab === 'copy' && <CopyStudio />}
         {brandId && <BrandPage brandId={brandId} />}
       </div>
     </div>

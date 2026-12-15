@@ -1,8 +1,9 @@
 import { useFactory } from '../../store/FactoryContext'
 import type { BrandId } from '../../types'
 
-const TITLES: Record<'dashboard' | BrandId, string> = {
+const TITLES: Record<'dashboard' | 'copy' | BrandId, string> = {
   dashboard: 'Dashboard',
+  copy: 'Copy',
   'beauty-suite': 'Beauty Suite',
   'manny-flow': 'Manny Flow',
   devology: 'Devology',

@@ -63,7 +63,7 @@ export const DEFAULT_SOCIAL: Record<BrandId, Record<PlatformId, SocialConnection
   'manny-flow': {
     instagram: conn('instagram', '@mannyflow.app', 'disconnected'),
     tiktok: conn('tiktok', '@mannyflow', 'disconnected'),
-    facebook: conn('facebook', 'Maniflow Page', 'disconnected'),
+    facebook: conn('facebook', 'Manny Flow Page', 'disconnected'),
   },
   devology: {
     instagram: conn('instagram', '@devologysystem', 'disconnected'),

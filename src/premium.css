@@ -1,0 +1,400 @@
+.px {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 1120px;
+  padding: 0.25rem 0 2.5rem;
+}
+
+.px-hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border-radius: 24px;
+  color: #fff;
+  background:
+    radial-gradient(500px 180px at 0% 0%, rgb(192 42 86 / 0.85), transparent 60%),
+    radial-gradient(420px 200px at 100% 0%, rgb(243 112 33 / 0.55), transparent 55%),
+    linear-gradient(145deg, #1a1214 0%, #2a1218 55%, #3a1020 100%);
+  animation: px-rise 0.6s ease both;
+}
+
+.px-hero-brand {
+  background:
+    radial-gradient(420px 160px at 0% 0%, color-mix(in srgb, var(--accent) 75%, white), transparent 60%),
+    linear-gradient(145deg, #1c1416, #2c1820);
+}
+
+.px-kicker {
+  margin: 0 0 0.25rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+
+.px h2,
+.px h3,
+.px h4 {
+  font-family: 'Syne', system-ui, sans-serif;
+  margin: 0;
+}
+
+.px-lead,
+.px-note {
+  color: #57534e;
+  margin: 0.4rem 0 0;
+  line-height: 1.45;
+}
+
+.px-hero .px-lead,
+.px-hero .px-kicker {
+  color: rgb(255 255 255 / 0.78);
+}
+
+.px-hero-metrics {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0;
+}
+
+.px-hero-metrics div {
+  min-width: 5.5rem;
+}
+
+.px-hero-metrics dt {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.7;
+}
+
+.px-hero-metrics dd {
+  margin: 0.15rem 0 0;
+  font-family: 'Syne', system-ui, sans-serif;
+  font-size: 1.8rem;
+}
+
+.px-brand-grid,
+.px-split,
+.px-days {
+  display: grid;
+  gap: 1rem;
+}
+
+.px-brand-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.px-split {
+  grid-template-columns: 0.9fr 1.1fr;
+}
+
+.px-card,
+.px-panel {
+  background: #fff;
+  border: 1px solid #efeae6;
+  border-radius: 20px;
+  padding: 1.1rem 1.15rem 1.2rem;
+  box-shadow: 0 18px 40px -32px rgb(28 16 20 / 0.45);
+}
+
+.px-card {
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+  animation: px-rise 0.7s ease both;
+}
+
+.px-card-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+}
+
+.px-card header,
+.px-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.px-trend {
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0.15rem 0.5rem;
+}
+
+.px-trend.up {
+  background: #e8f6ee;
+  color: #146c43;
+}
+
+.px-trend.down {
+  background: #fde8ee;
+  color: #7a0c2d;
+}
+
+.px-card dl,
+.px-hero-metrics {
+  display: grid;
+}
+
+.px-card dl {
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0.35rem 0 0;
+}
+
+.px-card dt {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  color: #78716c;
+}
+
+.px-card dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.px-spark {
+  width: 100%;
+  height: 48px;
+  margin-top: 0.35rem;
+}
+
+.px-agents,
+.px-feed,
+.px-videos,
+.px-queue,
+.px-proposals,
+.px-clips {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.px-agents li,
+.px-queue li,
+.px-clips li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.px-agents p,
+.px-feed p,
+.px-videos p,
+.px-days p {
+  margin: 0.15rem 0 0;
+  color: #57534e;
+  font-size: 0.88rem;
+}
+
+.px-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.px-dot.working {
+  animation: px-pulse 1.4s ease-out infinite;
+}
+
+.px-agents em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: #78716c;
+}
+
+.px-feed li {
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid #f1ece8;
+}
+
+.px-feed header {
+  display: flex;
+  gap: 0.4rem;
+  align-items: baseline;
+  font-size: 0.82rem;
+}
+
+.px-feed time {
+  margin-left: auto;
+  color: #a8a29e;
+}
+
+.px-empty {
+  color: #78716c;
+}
+
+.px-warn {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 14px;
+  background: #fff4e8;
+  color: #7a0c2d;
+}
+
+.px-days {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 0.8rem;
+}
+
+.px-days article {
+  background: #faf7f5;
+  border-radius: 14px;
+  padding: 0.75rem;
+  min-height: 7rem;
+}
+
+.px-videos li {
+  display: grid;
+  gap: 0.35rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #f1ece8;
+}
+
+.px-videos ul,
+.px-proposals ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+  color: #44403c;
+}
+
+.px-identity {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  background: #fff;
+  border-radius: 18px;
+  padding: 0.8rem 1rem;
+  border-top: 3px solid var(--accent, #c02a56);
+}
+
+.px-identity img {
+  width: 92px;
+  height: auto;
+}
+
+.px-swatch {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  margin: 0 0.2rem;
+}
+
+.px-copy {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.px-copy label,
+.px-copy select,
+.px-copy input {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+}
+
+.px-copy input,
+.px-copy select {
+  border: 1px solid #e7e5e4;
+  border-radius: 10px;
+  padding: 0.45rem 0.6rem;
+  background: #fff;
+}
+
+.px-go {
+  justify-self: start;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.65rem 1.1rem;
+  background: #1c1917;
+  color: #fff;
+  font-weight: 650;
+}
+
+.px-go:disabled {
+  opacity: 0.45;
+}
+
+.px-looks {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.px-looks button {
+  width: 96px;
+  border: 1px solid #e7e5e4;
+  border-radius: 12px;
+  background: #fff;
+  padding: 0.35rem;
+}
+
+.px-looks button.on {
+  border-color: #c02a56;
+}
+
+.px-looks img,
+.px-clips video,
+.px-result {
+  width: 100%;
+  border-radius: 8px;
+  background: #111;
+}
+
+.px-clips video {
+  width: 72px;
+}
+
+.px-result {
+  max-width: 280px;
+  margin-top: 0.6rem;
+}
+
+@keyframes px-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes px-pulse {
+  70% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+@media (max-width: 900px) {
+  .px-hero,
+  .px-brand-grid,
+  .px-split,
+  .px-days {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+  .px-hero {
+    display: grid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .px-hero,
+  .px-card,
+  .px-dot.working {
+    animation: none;
+  }
+}

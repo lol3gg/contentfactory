@@ -49,6 +49,24 @@ Tutte richiedono `x-api-key: <CF_AGENT_API_KEY>`.
 - **POST** `/api/queue/status` — `{ "id", "status": "in_coda|approvato|pubblicato|annullato", "post_url"? }`
 - **GET** `/api/brand/beauty-suite/direttive` — direttive creative Beauty Suite (markdown, sola lettura)
 - **GET** `/api/brand/beauty-suite/analytics` — visualizzazioni, completamenti, condivisioni e follower dei video pubblicati
+- **POST** `/api/brand/ideas` — aggiunge un’idea pianificata (`brandId`, `title`, `scheduledFor`)
+- **POST** `/api/brand/settings` — aggiorna colore, font, logo e formati del brand
+- **GET/POST** `/api/agent/analytics` — agente Analytics Beauty Suite (cron `0 6 * * *` UTC, oppure `x-api-key`)
+- **GET** `/api/copy/config` — dice se HeyGen è configurato, senza segreti
+- **GET** `/api/copy/avatars` — gruppi e look HeyGen (`GET /v3/avatars`, `GET /v3/avatars/looks`)
+- **POST** `/api/copy/upload` — un file verso Firebase Storage
+- **POST** `/api/copy/jobs` e **GET** `/api/copy/jobs?id=` — crea e fa avanzare il render
+- **GET** `/api/copy/clips?brand=` — clip 25–40s pronte per il montaggio
+
+### Variabili nuove
+
+| Variabile | Uso |
+|-----------|-----|
+| `HEYGEN_API_KEY` | Provider Copy. Senza questa chiave la pagina mostra «non configurato». |
+| `AVATAR_PROVIDER` | Default `heygen`. Altro valore = non configurato, finché non si aggiunge un adapter. |
+| `CRON_SECRET` | Bearer del cron Vercel su `/api/agent/analytics`. |
+| `XAI_API_KEY` o `OPENAI_API_KEY` | Opzionali. Senza, l’agente usa solo le regole. |
+| `ELEVENLABS_API_KEY` / `ELEVENLABS_VOICE_ID` | Speech-to-speech sulla traccia originale (parole e tempi restano). L’MP3 risultante è l’`audio_url` di HeyGen. |
 
 ## Webhook Telegram
 
