@@ -1,4 +1,4 @@
-import { elevenlabsApiKey } from './server-env.js'
+import { elevenlabsApiKey, elevenlabsDefaultVoiceId } from './server-env.js'
 
 const BASE = 'https://api.elevenlabs.io/v1'
 
@@ -26,7 +26,7 @@ export async function textToSpeech(input: {
   voiceId?: string
   modelId?: string
 }): Promise<{ audio: Buffer; contentType: string }> {
-  const voiceId = input.voiceId || process.env.ELEVENLABS_VOICE_ID || '21m00Tcm4TlvDq8ikWAM'
+  const voiceId = input.voiceId || elevenlabsDefaultVoiceId()
   const modelId = input.modelId || 'eleven_multilingual_v2'
   const res = await fetch(`${BASE}/text-to-speech/${voiceId}`, {
     method: 'POST',

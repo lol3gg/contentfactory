@@ -25,7 +25,7 @@
 | `FIREBASE_STORAGE_BUCKET` | `content-factory-46bfc.firebasestorage.app` |
 | `FIREBASE_WORKSPACE_ID` | `main` |
 | `ELEVENLABS_API_KEY` | TTS ElevenLabs (Secret, mai nel client) |
-| `ELEVENLABS_VOICE_ID` | Voce default (opzionale) |
+| `ELEVENLABS_VOICE_ID` | Voce default: `tnSpp4vdxKPjI9w0GnoV` ([profilo voce](https://elevenlabs.io/voices/tnSpp4vdxKPjI9w0GnoV)); se assente in env usa lo stesso ID in codice |
 
 **ElevenLabs:** `GET /api/elevenlabs/status` (pubblico, solo `configured`), `POST /api/elevenlabs/tts` e `GET /api/elevenlabs/voices` con `x-api-key: CF_AGENT_API_KEY`.
 

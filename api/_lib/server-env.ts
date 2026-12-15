@@ -62,6 +62,9 @@ export function elevenlabsApiKey(): string {
   return env('ELEVENLABS_API_KEY')
 }
 
+/** Voce default Content Factory — https://elevenlabs.io/voices/tnSpp4vdxKPjI9w0GnoV */
+export const ELEVENLABS_DEFAULT_VOICE_ID = 'tnSpp4vdxKPjI9w0GnoV'
+
 export function elevenlabsDefaultVoiceId(): string {
-  return env('ELEVENLABS_VOICE_ID')
+  return env('ELEVENLABS_VOICE_ID') || ELEVENLABS_DEFAULT_VOICE_ID
 }
