@@ -17,7 +17,7 @@ export function heygenConfigured(): boolean {
 
 /** Verifica chiave (endpoint leggero). */
 export async function heygenPing(): Promise<boolean> {
-  const res = await fetch(`${BASE}/v1/video.list?limit=1`, { headers: headers() })
+  const res = await fetch(`${BASE}/v3/users/me`, { headers: headers() })
   return res.ok
 }
 
