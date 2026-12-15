@@ -38,7 +38,7 @@ let PROFILES: Record<PlatformId, PlatformFormatProfile> = {
     formats: [{ name: 'Verticale', ratio: '9:16', width: 1080, height: 1920, primary: true }],
     renderPlan: 'as-is',
     renderNote: 'Master 9:16 pubblicato così com’è, nessun re-render.',
-    coverStyle: 'Cover 9:16 Beauty Suite (frame forte, titolo grande, badge BS in basso a destra).',
+    coverStyle: 'Cover 9:16 Beauty Suite (frame forte, titolo grande, logo mark in basso a destra).',
     captionStyle: 'Hook breve + proposta di valore + CTA.',
     hashtagRule: '7 hashtag B2B italiani + extra specifici del video.',
     lastVerifiedAt: VERIFIED,

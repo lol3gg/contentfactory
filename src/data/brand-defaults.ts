@@ -1,3 +1,4 @@
+import { BEAUTY_COLORS, BEAUTY_LOGO_FULL } from './beauty-colors'
 import { DAILY_GENERATION_TIME, PILOT_SCOPE } from './loop-scope'
 import { DEFAULT_FORMATS_BY_BRAND } from './video-formats'
 import type { VideoFormatId } from '../types'
@@ -27,6 +28,8 @@ export const DEFAULT_BRAND_SETTINGS: Record<BrandId, BrandEditableSettings> = {
     ...defaultBrandSettings(PILOT_SCOPE['beauty-suite'].dailyTarget, 'beauty-suite'),
     channelPrefs: { ...PILOT_SCOPE['beauty-suite'].channelPrefs },
     generationTime: DAILY_GENERATION_TIME,
+    accentOverride: BEAUTY_COLORS.primary,
+    logoUrl: BEAUTY_LOGO_FULL,
   },
   'manny-flow': {
     ...defaultBrandSettings(PILOT_SCOPE['manny-flow'].dailyTarget, 'manny-flow'),

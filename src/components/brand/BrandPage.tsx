@@ -1,32 +1,23 @@
 import { BRANDS } from '../../data/brands'
+import { BEAUTY_COLORS } from '../../data/beauty-colors'
+import { brandFeed, STATUS_LABEL } from '../../lib/brand-feed'
 import { formatWhen } from '../../lib/format'
-import { syncQueueWithVideos, useVideoQueue, type QueuedVideo } from '../../lib/video-queue'
-import type { BrandId, VideoItem } from '../../types'
-import { useEffect, useMemo } from 'react'
-import { IdeaChat } from '../ideas/IdeaChat'
+import { useVideoQueue } from '../../lib/video-queue'
+import type { BrandId } from '../../types'
+import { useMemo } from 'react'
 import { useFactory } from '../../store/FactoryContext'
+import { BrandIdeas } from './BrandIdeas'
 import { BrandIdentityPanel } from './BrandIdentityPanel'
 import { BrandSocialRow } from './BrandSocialRow'
 
-function mapVideoStatus(v: VideoItem): string {
-  if (v.status === 'published') return 'pubblicato'
-  if (v.status === 'ready') return 'approvato'
-  if (v.status === 'revision') return 'annullato'
-  return 'in coda'
+function Preview({ videoUrl, thumbnailUrl, title }: { videoUrl?: string; thumbnailUrl?: string; title: string }) {
+  if (videoUrl) return <video className="cf-thumb" src={`${videoUrl}#t=0.5`} muted playsInline preload="metadata" />
+  if (thumbnailUrl) return <img className="cf-thumb" src={thumbnailUrl} alt="" />
+  return <div className="cf-thumb cf-thumb-empty">{title.slice(0, 1)}</div>
 }
 
-function mapQueueStatus(q: QueuedVideo): string {
-  if (q.status === 'Pubblicato') return 'pubblicato'
-  if (q.status === 'Scartato') return 'annullato'
-  if (q.status === 'Programmato') return 'approvato'
-  return 'in coda'
-}
-
-function Preview({ item }: { item: { videoUrl?: string; title: string } }) {
-  if (item.videoUrl) {
-    return <video className="cf-thumb" src={item.videoUrl + '#t=0.5'} muted playsInline preload="metadata" />
-  }
-  return <div className="cf-thumb cf-thumb-empty">{item.title.slice(0, 2)}</div>
+function formatMetric(value: number): string {
+  return value.toLocaleString('it-IT', { maximumFractionDigits: 1 })
 }
 
 export function BrandPage({ brandId }: { brandId: BrandId }) {
@@ -35,69 +26,66 @@ export function BrandPage({ brandId }: { brandId: BrandId }) {
   const queue = useVideoQueue()
   const settings = state.brandSettings[brandId]
   const accent = settings.accentOverride || brand.accent
+  const heading = brandId === 'beauty-suite' ? BEAUTY_COLORS.wordmark : '#1c1917'
 
-  useEffect(() => {
-    syncQueueWithVideos(state.videos)
-  }, [state.videos])
-
-  const factoryVideos = useMemo(
-    () =>
-      state.videos
-        .filter((v) => v.brandId === brandId)
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    [state.videos, brandId],
-  )
-
-  const queued = useMemo(
-    () => queue.filter((q) => q.brandId === brandId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    [queue, brandId],
-  )
+  const items = useMemo(() => brandFeed(brandId, state.videos, queue), [brandId, state.videos, queue])
+  const published = items.filter((item) => item.performance)
 
   return (
-    <div className="cf-page cf-brand-page" style={{ ['--accent' as string]: accent, fontFamily: settings.fontFamily }}>
+    <div
+      className="cf-page cf-brand-page"
+      data-brand={brandId}
+      style={{
+        ['--accent' as string]: accent,
+        ['--accent-soft' as string]: brand.accentSoft,
+        ['--brand-heading' as string]: heading,
+        fontFamily: settings.fontFamily || 'DM Sans',
+      }}
+    >
       <header className="cf-brand-header">
-        <h2>{brand.name}</h2>
         <BrandSocialRow brandId={brandId} />
       </header>
 
-      <div className="cf-brand-layout">
-        <section className="panel pad">
-          <h3>Video in coda</h3>
-          <p className="muted tiny">Stato aggiornato · conferma solo su Telegram</p>
-          <ul className="cf-video-list">
-            {factoryVideos.map((v) => (
-              <li key={v.id} className="cf-video-card">
-                <Preview item={v} />
-                <div>
-                  <strong>{v.title}</strong>
-                  <p className="tiny muted">{formatWhen(v.createdAt)}</p>
-                  <span className={`cf-pill cf-pill-${mapVideoStatus(v)}`}>{mapVideoStatus(v)}</span>
-                </div>
+      <section className="panel cf-card">
+        <h2>Video</h2>
+        <ul className="cf-video-list">
+          {items.map((item) => (
+            <li key={item.id} className="cf-video-card">
+              <Preview videoUrl={item.videoUrl} thumbnailUrl={item.thumbnailUrl} title={item.title} />
+              <div>
+                <strong>{item.title}</strong>
+                <p className="tiny muted">{formatWhen(item.createdAt)}</p>
+                <span className={`cf-pill cf-pill-${item.status}`}>{STATUS_LABEL[item.status]}</span>
+              </div>
+            </li>
+          ))}
+          {items.length === 0 && <p className="muted">Nessun video.</p>}
+        </ul>
+      </section>
+
+      <BrandIdeas brandId={brandId} />
+
+      <section className="panel cf-card">
+        <h2>Performance</h2>
+        {published.length === 0 ? (
+          <p className="muted">Nessun video pubblicato.</p>
+        ) : (
+          <ul className="cf-perf-list">
+            {published.map((item) => (
+              <li key={item.id}>
+                <strong>{item.title}</strong>
+                <p>
+                  {formatMetric(item.performance!.views)} visualizzazioni · {formatMetric(item.performance!.completionRate)}%
+                  completamenti · {formatMetric(item.performance!.shares)} condivisioni ·{' '}
+                  {formatMetric(item.performance!.followersGained)} follower
+                </p>
               </li>
             ))}
-            {queued.map((q) => (
-              <li key={q.id} className="cf-video-card">
-                <Preview item={q} />
-                <div>
-                  <strong>{q.title}</strong>
-                  <p className="tiny muted">{formatWhen(q.createdAt)}</p>
-                  <span className={`cf-pill cf-pill-${mapQueueStatus(q)}`}>{mapQueueStatus(q)}</span>
-                </div>
-              </li>
-            ))}
-            {factoryVideos.length === 0 && queued.length === 0 && (
-              <p className="muted">Nessun video in coda per questo brand.</p>
-            )}
           </ul>
-        </section>
+        )}
+      </section>
 
-        <section className="panel pad">
-          <h3>Idee</h3>
-          <IdeaChat brandId={brandId} />
-        </section>
-
-        <BrandIdentityPanel brandId={brandId} />
-      </div>
+      <BrandIdentityPanel brandId={brandId} />
     </div>
   )
 }

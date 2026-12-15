@@ -11,6 +11,9 @@ import {
   PILOT_BRAND,
   PILOT_SCOPE,
 } from '../data/loop-scope'
+import { BEAUTY_COLORS, BEAUTY_LOGO_FULL, LEGACY_BEAUTY_COLORS } from '../data/beauty-colors'
+import { VIDEO_FORMAT_OPTIONS } from '../data/video-formats'
+import { withPublishedPerformance } from './brand-feed'
 import { ensurePublishPackage } from './publish-pack'
 import { ensureTargetScore } from './target-score'
 import { withBeauty3dVideo } from '../data/beauty-3d-video'
@@ -42,6 +45,7 @@ export function loadState(): FactoryState | null {
 export function stateForPersistence(state: FactoryState): FactoryState {
   return {
     ...state,
+    videos: state.videos.map(withPublishedPerformance),
     connections: {
       ...state.connections,
       telegram: {
@@ -128,7 +132,9 @@ function normalizeState(state: FactoryState): FactoryState {
     (legacy === 'archive' ? ('archive' as const) : legacy === 'settings' ? ('settings' as const) : ('overview' as const))
 
   const defaultsPersonal = createDefaultPersonalProfile()
-  const videos = withBeautyNoShowVideo(withBeauty3dVideo(state.videos)).map((v) => ensureTargetScore(ensurePublishPackage(v)))
+  const videos = withBeautyNoShowVideo(withBeauty3dVideo(state.videos)).map((v) =>
+    withPublishedPerformance(ensureTargetScore(ensurePublishPackage(v))),
+  )
   const ids = new Set(videos.map((v) => v.id))
   const keep = (id: string | null | undefined) => (id && ids.has(id) ? id : null)
 
@@ -160,9 +166,22 @@ function normalizeState(state: FactoryState): FactoryState {
     archiveVideoId: keep(state.archiveVideoId),
     brandSettings: (['beauty-suite', 'manny-flow', 'devology'] as BrandId[]).reduce(
       (acc, id) => {
+        const known = new Set(VIDEO_FORMAT_OPTIONS.map((f) => f.id))
         const merged = { ...DEFAULT_BRAND_SETTINGS[id], ...state.brandSettings?.[id] }
-        if (!merged.allowedFormats?.length) merged.allowedFormats = DEFAULT_BRAND_SETTINGS[id].allowedFormats
-        if (!merged.videoFormat) merged.videoFormat = merged.allowedFormats[0] ?? 'motion-2d'
+        const storedFormats = state.brandSettings?.[id]?.allowedFormats
+        const allowed = (Array.isArray(storedFormats) ? storedFormats : DEFAULT_BRAND_SETTINGS[id].allowedFormats).filter(
+          (formatId) => known.has(formatId),
+        )
+        merged.allowedFormats = allowed.length ? allowed : [...DEFAULT_BRAND_SETTINGS[id].allowedFormats]
+        if (!merged.videoFormat || !merged.allowedFormats.includes(merged.videoFormat)) {
+          merged.videoFormat = merged.allowedFormats[0] ?? 'motion-2d'
+        }
+        if (id === 'beauty-suite') {
+          if (!merged.accentOverride || LEGACY_BEAUTY_COLORS.has(merged.accentOverride)) {
+            merged.accentOverride = BEAUTY_COLORS.primary
+          }
+          if (!merged.logoUrl) merged.logoUrl = BEAUTY_LOGO_FULL
+        }
         acc[id] = merged
         return acc
       },

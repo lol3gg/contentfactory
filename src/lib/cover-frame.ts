@@ -1,11 +1,11 @@
 /**
  * Cover TikTok professionale 9:16 (1080×1920) Beauty Suite.
- * Sceglie il frame più forte del video (luminoso, contrastato), applica un leggero boost,
- * vignetta in alto, scrim multi-stop carbone → fucsia, bordo fucsia con glow, pill
- * "PER CENTRI ESTETICI", titolo grande impilato nella safe zone TikTok e badge logo "BS"
- * in basso a destra. Mai badge handle/tag in alto a sinistra.
+ * Sceglie il frame più forte del video, vignetta in alto, scrim carbone → cremisi,
+ * pill "PER CENTRI ESTETICI", titolo nella safe zone TikTok e logo mark in basso a destra.
+ * Mai badge handle/tag in alto a sinistra.
  * 4 varianti visive (editorial-diagonal, spotlight-ring, split-frame, minimal-glow) scelte dall'hash id|topic.
  */
+import { BEAUTY_COLORS, BEAUTY_LOGO_MARK } from '../data/beauty-colors'
 export interface CoverFrameInput {
   videoUrl?: string
   title: string
@@ -31,7 +31,7 @@ export interface CoverFrameResult {
 
 /**
  * Template cover Beauty Suite standard con variazione visiva per video:
- * struttura fissa (gradiente fucsia #E91E78, badge BS in basso a destra, titolo in safe zone TikTok)
+ * struttura fissa (gradiente #7A0C2D → #C02A56 → #F293A7, logo mark in basso a destra, titolo in safe zone TikTok)
  * + 4 varianti di layout/pattern scelte dall'hash di id|topic, così le cover non sembrano copia-incolla.
  */
 export type CoverVariant = 'editorial-diagonal' | 'spotlight-ring' | 'split-frame' | 'minimal-glow'
@@ -47,8 +47,22 @@ export function pickCoverVariant(seed: string): CoverVariant {
   return COVER_VARIANTS[h % COVER_VARIANTS.length]
 }
 
-const FUCHSIA = '#E91E78'
+const FUCHSIA = BEAUTY_COLORS.primary
 const CHARCOAL = '18,16,20'
+
+let markPromise: Promise<HTMLImageElement | null> | null = null
+function loadBeautyMark(): Promise<HTMLImageElement | null> {
+  if (typeof Image === 'undefined') return Promise.resolve(null)
+  if (!markPromise) {
+    markPromise = new Promise((resolve) => {
+      const img = new Image()
+      img.onload = () => resolve(img)
+      img.onerror = () => resolve(null)
+      img.src = BEAUTY_LOGO_MARK
+    })
+  }
+  return markPromise
+}
 
 function waitFor(target: HTMLVideoElement, event: string, ms: number): Promise<boolean> {
   return new Promise((resolve) => {
@@ -196,9 +210,9 @@ export async function generateCoverFrame(input: CoverFrameInput): Promise<CoverF
 
   if (source === 'fallback') {
     const g = ctx.createLinearGradient(0, 0, W, H)
-    g.addColorStop(0, '#2A0A1C')
-    g.addColorStop(0.5, '#8E1250')
-    g.addColorStop(1, accent)
+    g.addColorStop(0, BEAUTY_COLORS.deep)
+    g.addColorStop(0.55, BEAUTY_COLORS.primary)
+    g.addColorStop(1, BEAUTY_COLORS.highlight)
     ctx.fillStyle = g
     ctx.fillRect(0, 0, W, H)
     ctx.fillStyle = 'rgba(255,255,255,0.08)'
@@ -216,13 +230,13 @@ export async function generateCoverFrame(input: CoverFrameInput): Promise<CoverF
   ctx.fillStyle = top
   ctx.fillRect(0, 0, W, H * 0.28)
 
-  // scrim multi-stop carbone → fucsia in basso
+  // scrim multi-stop carbone → cremisi in basso
   const scrim = ctx.createLinearGradient(0, H * 0.38, 0, H)
   scrim.addColorStop(0, 'rgba(' + CHARCOAL + ',0)')
   scrim.addColorStop(0.3, 'rgba(' + CHARCOAL + ',0.45)')
   scrim.addColorStop(0.6, 'rgba(' + CHARCOAL + ',0.82)')
-  scrim.addColorStop(0.85, 'rgba(120,16,66,0.9)')
-  scrim.addColorStop(1, 'rgba(233,30,120,0.95)')
+  scrim.addColorStop(0.85, 'rgba(122,12,45,0.9)')
+  scrim.addColorStop(1, 'rgba(192,42,86,0.95)')
   ctx.fillStyle = scrim
   ctx.fillRect(0, H * 0.38, W, H * 0.62)
 
@@ -231,24 +245,24 @@ export async function generateCoverFrame(input: CoverFrameInput): Promise<CoverF
   if (variant === 'editorial-diagonal') {
     ctx.fillStyle = 'rgba(255,255,255,0.15)'
     for (let x = 40 * k; x < W; x += 46 * k) for (let y = 40 * k; y < H * 0.4; y += 46 * k) { ctx.beginPath(); ctx.arc(x, y, 3 * k, 0, Math.PI * 2); ctx.fill() }
-    ctx.fillStyle = 'rgba(255,140,200,0.18)'
+    ctx.fillStyle = 'rgba(242,147,167,0.22)'
     ctx.beginPath(); ctx.moveTo(W * 0.55, 0); ctx.lineTo(W * 0.78, 0); ctx.lineTo(W * 0.1, H); ctx.lineTo(-W * 0.15, H); ctx.closePath(); ctx.fill()
     ctx.fillStyle = 'rgba(255,255,255,0.12)'
     ctx.beginPath(); ctx.moveTo(W * 0.82, 0); ctx.lineTo(W * 0.88, 0); ctx.lineTo(W * 0.3, H); ctx.lineTo(W * 0.22, H); ctx.closePath(); ctx.fill()
   } else if (variant === 'spotlight-ring') {
     const sg = ctx.createRadialGradient(W / 2, H * 0.42, 10 * k, W / 2, H * 0.42, W * 0.6)
-    sg.addColorStop(0, 'rgba(233,30,120,0.55)'); sg.addColorStop(0.5, 'rgba(255,120,180,0.18)'); sg.addColorStop(1, 'rgba(233,30,120,0)')
+    sg.addColorStop(0, 'rgba(192,42,86,0.55)'); sg.addColorStop(0.5, 'rgba(242,147,167,0.28)'); sg.addColorStop(1, 'rgba(192,42,86,0)')
     ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H)
-    ;[260, 360, 460, 560].forEach((r, i) => { ctx.strokeStyle = 'rgba(255,170,210,' + (0.35 - i * 0.07) + ')'; ctx.lineWidth = 4 * k; ctx.beginPath(); ctx.arc(W / 2, H * 0.42, r * k, 0, Math.PI * 2); ctx.stroke() })
+    ;[260, 360, 460, 560].forEach((r, i) => { ctx.strokeStyle = 'rgba(242,147,167,' + (0.45 - i * 0.08) + ')'; ctx.lineWidth = 4 * k; ctx.beginPath(); ctx.arc(W / 2, H * 0.42, r * k, 0, Math.PI * 2); ctx.stroke() })
   } else if (variant === 'split-frame') {
     ctx.strokeStyle = accent; ctx.lineWidth = 10 * k
     roundRect(ctx, 48 * k, 120 * k, W - 96 * k, H - 450 * k, 56 * k); ctx.stroke()
-    ctx.fillStyle = 'rgba(233,30,120,0.6)'
+    ctx.fillStyle = 'rgba(192,42,86,0.55)'
     for (let i = 0; i < 9; i++) { const o = i * 34 * k; ctx.beginPath(); ctx.moveTo(W - 320 * k + o, 120 * k); ctx.lineTo(W - 300 * k + o, 120 * k); ctx.lineTo(W - 48 * k, 372 * k - o); ctx.lineTo(W - 48 * k, 392 * k - o); ctx.closePath(); ctx.fill() }
   } else {
     ctx.filter = 'blur(' + Math.round(90 * k) + 'px)'
-    ctx.fillStyle = 'rgba(233,30,120,0.5)'; ctx.beginPath(); ctx.arc(120 * k, 460 * k, 300 * k, 0, Math.PI * 2); ctx.fill()
-    ctx.fillStyle = 'rgba(255,160,210,0.42)'; ctx.beginPath(); ctx.arc(W - 100 * k, 880 * k, 260 * k, 0, Math.PI * 2); ctx.fill()
+    ctx.fillStyle = 'rgba(122,12,45,0.5)'; ctx.beginPath(); ctx.arc(120 * k, 460 * k, 300 * k, 0, Math.PI * 2); ctx.fill()
+    ctx.fillStyle = 'rgba(242,147,167,0.42)'; ctx.beginPath(); ctx.arc(W - 100 * k, 880 * k, 260 * k, 0, Math.PI * 2); ctx.fill()
     ctx.filter = 'none'
     ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2 * k
     roundRect(ctx, 30 * k, 30 * k, W - 60 * k, H - 60 * k, 40 * k); ctx.stroke()
@@ -256,7 +270,7 @@ export async function generateCoverFrame(input: CoverFrameInput): Promise<CoverF
   ctx.restore()
 
   if (variant === 'editorial-diagonal' || variant === 'spotlight-ring') {
-    // bordo fucsia inset con glow
+    // bordo cremisi inset con glow
     ctx.save()
     ctx.strokeStyle = accent
     ctx.lineWidth = 10 * k
@@ -292,7 +306,7 @@ export async function generateCoverFrame(input: CoverFrameInput): Promise<CoverF
   ctx.textBaseline = 'alphabetic'
   ctx.textAlign = centered ? 'center' : 'left'
 
-  // pill kicker fucsia sopra il titolo
+  // pill kicker sopra il titolo
   const pillText = input.kicker ?? 'PER CENTRI ESTETICI'
   ctx.font = '800 ' + Math.round(40 * k) + 'px system-ui, "Segoe UI", sans-serif'
   const pillW = ctx.measureText(pillText).width + 64 * k
@@ -302,7 +316,7 @@ export async function generateCoverFrame(input: CoverFrameInput): Promise<CoverF
     ctx.save()
     ctx.shadowColor = 'rgba(0,0,0,0.35)'
     ctx.shadowBlur = 18 * k
-    ctx.fillStyle = accent
+    ctx.fillStyle = BEAUTY_COLORS.bright
     roundRect(ctx, left, pillY, pillW, pillH, pillH / 2)
     ctx.fill()
     ctx.restore()
@@ -311,10 +325,10 @@ export async function generateCoverFrame(input: CoverFrameInput): Promise<CoverF
   } else if (variant === 'split-frame') {
     ctx.fillStyle = accent
     ctx.fillRect(left - 34 * k, firstBase - fontSize - 10 * k, 12 * k, (lines.length) * lh + 150 * k)
-    ctx.fillStyle = '#FFBEDE'
+    ctx.fillStyle = BEAUTY_COLORS.highlight
     ctx.fillText(pillText, left, pillY + pillH * 0.68)
   } else if (variant === 'spotlight-ring') {
-    ctx.fillStyle = '#FFC8E4'
+    ctx.fillStyle = BEAUTY_COLORS.highlight
     ctx.fillText(pillText, tx, pillY + pillH * 0.68)
   } else {
     const ir = 58 * k
@@ -329,7 +343,7 @@ export async function generateCoverFrame(input: CoverFrameInput): Promise<CoverF
     ctx.fillText(input.topicIcon ?? '★', tx, iy + 13 * k)
   }
 
-  // titolo: ultima riga fucsia-chiara per creare gerarchia
+  // titolo: ultima riga nel highlight del brand per creare gerarchia
   ctx.font = '900 ' + Math.round(fontSize) + 'px "Arial Black", "Segoe UI", system-ui, sans-serif'
   lines.forEach((line, i) => {
     const y = firstBase + i * lh
@@ -341,7 +355,7 @@ export async function generateCoverFrame(input: CoverFrameInput): Promise<CoverF
     ctx.strokeStyle = 'rgba(0,0,0,0.55)'
     ctx.lineWidth = 8 * k
     ctx.strokeText(line, tx, y)
-    ctx.fillStyle = i === lines.length - 1 && lines.length > 1 ? '#FFD1E6' : '#FFFFFF'
+    ctx.fillStyle = i === lines.length - 1 && lines.length > 1 ? BEAUTY_COLORS.highlight : '#FFFFFF'
     ctx.fillText(line, tx, y)
     ctx.restore()
   })
@@ -365,30 +379,33 @@ export async function generateCoverFrame(input: CoverFrameInput): Promise<CoverF
   ctx.fillText(subText, tx, titleBottom + 112 * k)
   ctx.textAlign = 'left'
 
-  // badge logo circolare "BS" in basso a destra (dentro il bordo, sopra la UI bassa)
-  const r = 92 * k
-  const bx = W - 70 * k - r
-  const by = H - 250 * k - r
+  // logo mark Beauty Suite in basso a destra (sopra la UI bassa)
+  const plate = 210 * k
+  const px = W - 56 * k - plate
+  const py = H - 220 * k - plate
   ctx.save()
-  ctx.shadowColor = 'rgba(0,0,0,0.45)'
-  ctx.shadowBlur = 24 * k
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'
+  ctx.shadowBlur = 18 * k
   ctx.fillStyle = '#FFFFFF'
-  ctx.beginPath()
-  ctx.arc(bx, by, r, 0, Math.PI * 2)
+  roundRect(ctx, px, py, plate, plate, 28 * k)
   ctx.fill()
   ctx.restore()
-  const bg = ctx.createRadialGradient(bx - r * 0.3, by - r * 0.3, r * 0.1, bx, by, r * 0.86)
-  bg.addColorStop(0, '#FF5CA8')
-  bg.addColorStop(1, accent)
-  ctx.fillStyle = bg
-  ctx.beginPath()
-  ctx.arc(bx, by, r * 0.84, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.fillStyle = '#FFFFFF'
-  ctx.textAlign = 'center'
-  ctx.font = '900 ' + Math.round(78 * k) + 'px "Arial Black", system-ui, sans-serif'
-  ctx.fillText('BS', bx, by + 26 * k)
-  ctx.textAlign = 'left'
+  const mark = await loadBeautyMark()
+  if (mark) {
+    const pad = 18 * k
+    const maxW = plate - pad * 2
+    const maxH = plate - pad * 2
+    const scale = Math.min(maxW / mark.width, maxH / mark.height)
+    const dw = mark.width * scale
+    const dh = mark.height * scale
+    ctx.drawImage(mark, px + (plate - dw) / 2, py + (plate - dh) / 2, dw, dh)
+  } else {
+    ctx.fillStyle = accent
+    ctx.textAlign = 'center'
+    ctx.font = '900 ' + Math.round(72 * k) + 'px system-ui, sans-serif'
+    ctx.fillText('B', px + plate / 2, py + plate * 0.64)
+    ctx.textAlign = 'left'
+  }
 
   let dataUrl = ''
   try {
