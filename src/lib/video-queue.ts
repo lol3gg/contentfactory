@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { BEAUTY_TIKTOK_ACCOUNT } from '../data/loop-scope'
 import { uid } from './format'
 import { sendTelegramMessage } from './telegram-api'
-import { getBrandTelegramBot, getTelegramChatId } from './telegram-env'
+import { getBrandTelegramBot } from './telegram-env'
 import type { BrandId, VideoItem } from '../types'
 
 // ───────────────────────── Tipi ─────────────────────────
@@ -403,8 +403,7 @@ export interface QueueSendResult {
 /** Invia a Nicola la raccomandazione con i due bottoni. Marca la voce "Consigliato su Telegram". Non programma né pubblica. */
 export async function sendQueueRecommendation(rec: QueueRecommendation): Promise<QueueSendResult> {
   const bot = getBrandTelegramBot('beauty-suite')
-  const chatId = getTelegramChatId()
-  const live = bot.status === 'connected' && !!bot.botToken && !!chatId
+  const live = bot.status === 'connected'
   const now = new Date().toISOString()
   // un solo video "consigliato" alla volta: i precedenti tornano in coda
   const items = loadQueue()
@@ -418,7 +417,7 @@ export async function sendQueueRecommendation(rec: QueueRecommendation): Promise
     ),
   )
   if (!live) return { ok: true, mode: 'demo', message: 'Simulazione ' + QUEUE_BOT + ': raccomandazione pronta (Telegram non connesso).' }
-  const sent = await sendTelegramMessage(bot.botToken, chatId, rec.telegram.text, rec.telegram.replyMarkup)
+  const sent = await sendTelegramMessage('beauty-suite', rec.telegram.text, rec.telegram.replyMarkup)
   if (!sent.ok) {
     updateQueueStatus(rec.recommended.id, 'In coda', { recommendedAt: undefined })
     return { ok: false, mode: 'live', message: 'Invio Telegram fallito: ' + (sent.description ?? 'errore') }

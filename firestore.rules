@@ -1,11 +1,16 @@
 rules_version = '2';
 
-// Regole minime per Content Factory.
-// In produzione: abilita Firebase Auth e limita read/write agli utenti loggati.
 service cloud.firestore {
   match /databases/{database}/documents {
+    match /workspaces/{workspaceId}/queueItems/{itemId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
     match /workspaces/{workspaceId} {
-      allow read, write: if workspaceId == 'main';
+      allow read, write: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

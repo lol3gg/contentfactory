@@ -1,0 +1,59 @@
+import type { BrandId } from './types.js'
+
+function env(name: string): string {
+  return (process.env[name] ?? '').trim()
+}
+
+export function agentApiKey(): string {
+  return env('CF_AGENT_API_KEY')
+}
+
+export function telegramChatId(): string {
+  return env('TELEGRAM_CHAT_ID')
+}
+
+const TOKEN_ENV: Record<BrandId, string> = {
+  'beauty-suite': 'TELEGRAM_BEAUTYSUITE_BOT_TOKEN',
+  'manny-flow': 'TELEGRAM_MANIFLOW_BOT_TOKEN',
+  devology: 'TELEGRAM_DEVOLOGY_BOT_TOKEN',
+}
+
+const USER_ENV: Record<BrandId, string> = {
+  'beauty-suite': 'TELEGRAM_BEAUTYSUITE_USERNAME',
+  'manny-flow': 'TELEGRAM_MANIFLOW_USERNAME',
+  devology: 'TELEGRAM_DEVOLOGY_USERNAME',
+}
+
+const WEBHOOK_SECRET_ENV: Record<BrandId, string> = {
+  'beauty-suite': 'TELEGRAM_WEBHOOK_SECRET_BEAUTYSUITE',
+  'manny-flow': 'TELEGRAM_WEBHOOK_SECRET_MANIFLOW',
+  devology: 'TELEGRAM_WEBHOOK_SECRET_DEVOLOGY',
+}
+
+export function telegramBotToken(brandId: BrandId): string {
+  return env(TOKEN_ENV[brandId])
+}
+
+export function telegramUsername(brandId: BrandId): string {
+  return env(USER_ENV[brandId])
+}
+
+export function telegramWebhookSecret(brandId: BrandId): string {
+  return env(WEBHOOK_SECRET_ENV[brandId]) || env('TELEGRAM_WEBHOOK_SECRET')
+}
+
+export function firebaseStorageBucket(): string {
+  return env('FIREBASE_STORAGE_BUCKET') || 'content-factory-46bfc.firebasestorage.app'
+}
+
+export function workspaceId(): string {
+  return env('FIREBASE_WORKSPACE_ID') || 'main'
+}
+
+export function vercelProductionUrl(): string {
+  return env('VERCEL_URL') ? `https://${env('VERCEL_URL')}` : env('CF_PUBLIC_URL')
+}
+
+export function telegramConfigured(brandId: BrandId): boolean {
+  return Boolean(telegramBotToken(brandId) && telegramChatId())
+}

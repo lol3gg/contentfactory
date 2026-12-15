@@ -125,16 +125,16 @@ export const SERVICES: ServiceDef[] = [
     requirements: [
       'Tre bot creati con @BotFather (uno per Devology, Manny Flow, Beauty Suite)',
       'Chat ID privato di Nicola (condiviso)',
-      'Variabili in .env.local: VITE_TELEGRAM_CHAT_ID + token/username per brand',
+      'Token Telegram solo su Vercel (server); webhook per approvazioni',
     ],
     steps: [
-      'Verifica che .env.local contenga VITE_TELEGRAM_CHAT_ID e i tre VITE_TELEGRAM_*_BOT_TOKEN / _USERNAME.',
+      'Verifica variabili TELEGRAM_* su Vercel e webhook registrato (npm run set-telegram-webhook).',
       'Riavvia Vite se hai appena creato/modificato .env.local.',
       'In Collegamenti → Telegram controlla badge Connesso e usa Test invio per ciascun brand.',
       'Apri Telegram conferma e invia la domanda giornaliera dal bot del brand.',
     ],
     fields: [
-      { key: 'chatId', label: 'Chat ID Nicola (override opzionale)', placeholder: 'da VITE_TELEGRAM_CHAT_ID' },
+      { key: 'chatId', label: 'Chat ID Nicola', placeholder: 'solo su Vercel (TELEGRAM_CHAT_ID)' },
     ],
   },
 ]

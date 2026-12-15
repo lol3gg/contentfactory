@@ -12,13 +12,6 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_DATABASE_URL?: string
   /** Chiave `workspaces/{id}` (RTDB) o documento Firestore — stesso workspace per PC, Vercel e Grok */
   readonly VITE_FIREBASE_WORKSPACE_ID?: string
-  readonly VITE_TELEGRAM_CHAT_ID?: string
-  readonly VITE_TELEGRAM_DEVOLOGY_USERNAME?: string
-  readonly VITE_TELEGRAM_DEVOLOGY_BOT_TOKEN?: string
-  readonly VITE_TELEGRAM_MANIFLOW_USERNAME?: string
-  readonly VITE_TELEGRAM_MANIFLOW_BOT_TOKEN?: string
-  readonly VITE_TELEGRAM_BEAUTYSUITE_USERNAME?: string
-  readonly VITE_TELEGRAM_BEAUTYSUITE_BOT_TOKEN?: string
 }
 
 interface ImportMeta {

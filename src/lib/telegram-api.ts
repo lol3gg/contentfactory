@@ -1,7 +1,8 @@
 import type { BrandId, TelegramAction, TelegramLogEntry, TikTokSchedule, VideoItem } from '../types'
 import { formatBadge } from './platform-formats'
 import { uid } from './format'
-import { getBrandTelegramBot, getTelegramChatId } from './telegram-env'
+import { telegramClientOp, type TelegramUpdate } from './telegram-client'
+import { getBrandTelegramBot } from './telegram-env'
 import { BRANDS } from '../data/brands'
 import { BEAUTY_ACCOUNT_STATS, BEAUTY_TIKTOK_ACCOUNT, PILOT_BRAND } from '../data/loop-scope'
 
@@ -45,93 +46,45 @@ export function timingKeyboard(bestLabel: string): ReplyMarkup {
   }
 }
 
-type TgResult = { ok: boolean; description?: string; result?: unknown }
-
-async function tgCall(token: string, method: string, body: Record<string, unknown> | FormData): Promise<TgResult> {
-  const isForm = typeof FormData !== 'undefined' && body instanceof FormData
-  const res = await fetch('https://api.telegram.org/bot' + token + '/' + method, {
-    method: 'POST',
-    headers: isForm ? undefined : { 'Content-Type': 'application/json' },
-    body: isForm ? (body as FormData) : JSON.stringify(body),
-  })
-  const data = (await res.json().catch(() => ({}))) as { ok?: boolean; description?: string; result?: unknown }
-  if (!res.ok || !data.ok) return { ok: false, description: data.description || 'HTTP ' + res.status }
-  return { ok: true, result: data.result }
-}
-
 export async function sendTelegramMessage(
-  botToken: string,
-  chatId: string,
+  brandId: BrandId,
   text: string,
   replyMarkup?: ReplyMarkup,
 ): Promise<{ ok: boolean; description?: string }> {
-  const body: Record<string, unknown> = { chat_id: chatId, text }
-  if (replyMarkup) body.reply_markup = replyMarkup
-  const r = await tgCall(botToken, 'sendMessage', body)
-  return { ok: r.ok, description: r.description }
+  const r = await telegramClientOp(brandId, 'sendMessage', { text, replyMarkup })
+  return { ok: r.ok, description: r.message }
 }
 
 async function sendTelegramVideo(
-  botToken: string,
-  chatId: string,
+  brandId: BrandId,
   videoUrl: string,
   caption: string,
   replyMarkup?: ReplyMarkup,
-  video?: VideoItem,
 ): Promise<{ ok: boolean; description?: string }> {
-  const blob = await (await fetch(videoUrl)).blob()
-  const form = new FormData()
-  form.append('chat_id', chatId)
-  form.append('video', blob, 'video.mp4')
-  form.append('caption', caption.slice(0, 1000))
-  form.append('supports_streaming', 'true')
-  // dimensioni esplicite 9:16 così Telegram non mostra il video quadrato
-  form.append('width', '1080')
-  form.append('height', '1920')
-  if (video?.durationSec) form.append('duration', String(Math.round(video.durationSec)))
-  if (replyMarkup) form.append('reply_markup', JSON.stringify(replyMarkup))
-  const r = await tgCall(botToken, 'sendVideo', form)
-  return { ok: r.ok, description: r.description }
+  const r = await telegramClientOp(brandId, 'sendVideo', { videoUrl, caption, replyMarkup })
+  return { ok: r.ok, description: r.message }
 }
 
 async function sendTelegramPhoto(
-  botToken: string,
-  chatId: string,
+  brandId: BrandId,
   dataUrl: string,
   caption: string,
   replyMarkup?: ReplyMarkup,
 ): Promise<{ ok: boolean; description?: string }> {
-  const blob = await (await fetch(dataUrl)).blob()
-  const form = new FormData()
-  form.append('chat_id', chatId)
-  form.append('photo', blob, 'cover.jpg')
-  form.append('caption', caption.slice(0, 1000))
-  if (replyMarkup) form.append('reply_markup', JSON.stringify(replyMarkup))
-  const r = await tgCall(botToken, 'sendPhoto', form)
-  return { ok: r.ok, description: r.description }
+  const r = await telegramClientOp(brandId, 'sendPhoto', { dataUrl, caption, replyMarkup })
+  return { ok: r.ok, description: r.message }
 }
 
-export interface TelegramUpdate {
-  update_id: number
-  message?: { date: number; text?: string; chat: { id: number } }
-  callback_query?: { id: string; data?: string; message?: { date: number; chat: { id: number } } }
-}
+export type { TelegramUpdate }
+export { pollTelegramUpdates as fetchTelegramUpdates } from './telegram-client'
 
-export async function fetchTelegramUpdates(botToken: string, offset?: number): Promise<TelegramUpdate[]> {
-  const body: Record<string, unknown> = { timeout: 0, allowed_updates: ['message', 'callback_query'] }
-  if (offset !== undefined) body.offset = offset
-  const r = await tgCall(botToken, 'getUpdates', body)
-  return r.ok && Array.isArray(r.result) ? (r.result as TelegramUpdate[]) : []
-}
-
-export async function answerTelegramCallback(botToken: string, id: string, text: string, alert = false) {
-  await tgCall(botToken, 'answerCallbackQuery', { callback_query_id: id, text, show_alert: alert })
+export async function answerTelegramCallback(brandId: BrandId, id: string, text: string, alert = false) {
+  await telegramClientOp(brandId, 'answerCallback', { callbackQueryId: id, text, alert })
 }
 
 function liveBot(brandId: BrandId) {
   const bot = getBrandTelegramBot(brandId)
-  const chatId = getTelegramChatId()
-  return { bot, chatId, live: bot.status === 'connected' && !!bot.botToken && !!chatId }
+  return { bot, live: bot.status === 'connected' }
 }
 
 function short(s: string, n: number) {
@@ -147,7 +100,7 @@ type SendOutcome = { ok: boolean; message: string; entry: TelegramLogEntry; mode
  */
 export async function sendTelegramDailyConfirm(video: VideoItem): Promise<SendOutcome> {
   const brand = BRANDS[video.brandId]
-  const { bot, chatId, live } = liveBot(video.brandId)
+  const { bot, live } = liveBot(video.brandId)
   const text = [
     '🎬 ' + brand.name + ' · ' + bot.username + ' · anteprima master 9:16 (1080×1920)',
     '',
@@ -168,16 +121,16 @@ export async function sendTelegramDailyConfirm(video: VideoItem): Promise<SendOu
       let sent: { ok: boolean; description?: string } = { ok: false }
       if (video.videoUrl) {
         try {
-          sent = await sendTelegramVideo(bot.botToken, chatId, video.videoUrl, text, CONFIRM_KEYBOARD, video)
+          sent = await sendTelegramVideo(video.brandId, video.videoUrl, text, CONFIRM_KEYBOARD)
         } catch {
           sent = { ok: false }
         }
       }
-      if (!sent.ok) sent = await sendTelegramMessage(bot.botToken, chatId, text, CONFIRM_KEYBOARD)
+      if (!sent.ok) sent = await sendTelegramMessage(video.brandId, text, CONFIRM_KEYBOARD)
       if (!sent.ok) throw new Error(sent.description || 'send failed')
       return {
         ok: true,
-        message: 'Inviato via ' + bot.username + ' → Chat ' + chatId + ' (live, Sì/No).',
+        message: 'Inviato via ' + bot.username + ' (live, Sì/No).',
         mode: 'live',
         entry: logEntry(video, text, 'live', null),
       }
@@ -202,11 +155,11 @@ export async function sendTelegramDailyConfirm(video: VideoItem): Promise<SendOu
 
 /** STEP 2 — "Dove vuoi pubblicare?" (solo dopo Sì). Ancora nessuna cover/caption. */
 export async function sendTelegramPlatformPrompt(video: VideoItem): Promise<SendOutcome> {
-  const { bot, chatId, live } = liveBot(video.brandId)
+  const { bot, live } = liveBot(video.brandId)
   const text = 'Dove vuoi pubblicare?\n\n«' + video.title + '»\n\n• TikTok (' + BEAUTY_TIKTOK_ACCOUNT + ') — attivo\n• Instagram — Non connesso · In arrivo (' + formatBadge('instagram') + ')\n• Facebook — Non connesso · In arrivo (' + formatBadge('facebook') + ')'
   if (live) {
     try {
-      const sent = await sendTelegramMessage(bot.botToken, chatId, text, PLATFORM_KEYBOARD)
+      const sent = await sendTelegramMessage(video.brandId, text, PLATFORM_KEYBOARD)
       if (!sent.ok) throw new Error(sent.description || 'send failed')
       return { ok: true, message: 'Chiesto "Dove vuoi pubblicare?" via ' + bot.username + ' (live).', mode: 'live', entry: logEntry(video, text, 'live', 'ask_platform') }
     } catch (e) {
@@ -223,12 +176,12 @@ export async function sendTelegramPlatformPrompt(video: VideoItem): Promise<Send
 
 /** Step 2b — "Quando vuoi pubblicare?" (solo dopo TikTok). Ancora nessuna cover/caption. */
 export async function sendTelegramTimingPrompt(video: VideoItem, bestLabel: string, reason?: string): Promise<SendOutcome> {
-  const { bot, chatId, live } = liveBot(video.brandId)
+  const { bot, live } = liveBot(video.brandId)
   const text = 'Quando vuoi pubblicare su TikTok (' + BEAUTY_TIKTOK_ACCOUNT + ')?\n\n«' + video.title + '»\n\n⭐ Pubblica nell\'orario migliore — ' + bestLabel + (reason ? '\n    🧠 ' + reason : '') + '\n⚡ Pubblica ora — Adesso · pubblicazione immediata'
   const kb = timingKeyboard(bestLabel)
   if (live) {
     try {
-      const sent = await sendTelegramMessage(bot.botToken, chatId, text, kb)
+      const sent = await sendTelegramMessage(video.brandId, text, kb)
       if (!sent.ok) throw new Error(sent.description || 'send failed')
       return { ok: true, message: 'Chiesto "Quando vuoi pubblicare?" via ' + bot.username + ' (live).', mode: 'live', entry: logEntry(video, text, 'live', 'ask_timing') }
     } catch (e) {
@@ -245,10 +198,10 @@ export async function sendTelegramTimingPrompt(video: VideoItem, bestLabel: stri
 
 /** Conferma di annullamento su Telegram. */
 export async function sendTelegramCancelConfirm(video: VideoItem): Promise<SendOutcome> {
-  const { bot, chatId, live } = liveBot(video.brandId)
+  const { bot, live } = liveBot(video.brandId)
   if (live) {
     try {
-      const sent = await sendTelegramMessage(bot.botToken, chatId, CANCEL_CONFIRM_TEXT)
+      const sent = await sendTelegramMessage(video.brandId, CANCEL_CONFIRM_TEXT)
       if (!sent.ok) throw new Error(sent.description || 'send failed')
       return { ok: true, message: 'Annullamento confermato via ' + bot.username + ' (live).', mode: 'live', entry: logEntry(video, CANCEL_CONFIRM_TEXT, 'live', 'cancel') }
     } catch (e) {
@@ -275,7 +228,7 @@ export function formatScheduleIt(iso: string): string {
 
 /** STEP 3 — riepilogo a Nicola dopo la programmazione TikTok (cover, caption, hashtag generati). */
 export async function sendTelegramScheduleSummary(video: VideoItem, sch: TikTokSchedule): Promise<SendOutcome> {
-  const { bot, chatId, live } = liveBot(video.brandId)
+  const { bot, live } = liveBot(video.brandId)
   const kb = sch.timing === 'best' && !sch.canceledAt ? cancelKeyboard(video.id) : undefined
   const text = [
     sch.timing === 'now' ? '✅ Pubblicazione immediata su TikTok' : '✅ Programmato su TikTok',
@@ -298,12 +251,12 @@ export async function sendTelegramScheduleSummary(video: VideoItem, sch: TikTokS
       let sent: { ok: boolean; description?: string } = { ok: false }
       if (sch.coverDataUrl) {
         try {
-          sent = await sendTelegramPhoto(bot.botToken, chatId, sch.coverDataUrl, text, kb)
+          sent = await sendTelegramPhoto(video.brandId, sch.coverDataUrl, text, kb)
         } catch {
           sent = { ok: false }
         }
       }
-      if (!sent.ok) sent = await sendTelegramMessage(bot.botToken, chatId, text, kb)
+      if (!sent.ok) sent = await sendTelegramMessage(video.brandId, text, kb)
       if (!sent.ok) throw new Error(sent.description || 'send failed')
       return { ok: true, message: 'Riepilogo inviato via ' + bot.username + ' (live).', mode: 'live', entry: logEntry(video, text, 'live', 'summary') }
     } catch (e) {
@@ -323,25 +276,17 @@ export async function testBrandTelegramBot(
   brandId: BrandId,
 ): Promise<{ ok: boolean; message: string }> {
   const bot = getBrandTelegramBot(brandId)
-  const chatId = getTelegramChatId()
   const brand = BRANDS[brandId]
-  if (!bot.botToken || !chatId) {
+  if (bot.status !== 'connected') {
     return {
       ok: false,
-      message: `${brand.name}: token o Chat ID assenti in .env.local`,
+      message: `${brand.name}: Telegram server non configurato (variabili Vercel)`,
     }
   }
-  const text = [
-    `✅ Test Content Factory · ${brand.name}`,
-    `Bot: ${bot.username}`,
-    `Chat ID: ${chatId}`,
-    ``,
-    `Se ricevi questo messaggio, il bot è collegato correttamente.`,
-  ].join('\n')
   try {
-    const sent = await sendTelegramMessage(bot.botToken, chatId, text)
-    if (!sent.ok) return { ok: false, message: `${bot.username}: ${sent.description}` }
-    return { ok: true, message: `Test inviato da ${bot.username} a Chat ${chatId}.` }
+    const sent = await telegramClientOp(brandId, 'test', {})
+    if (!sent.ok) return { ok: false, message: `${bot.username}: ${sent.message}` }
+    return { ok: true, message: `Test inviato da ${bot.username}.` }
   } catch (e) {
     return {
       ok: false,

@@ -56,6 +56,7 @@ import {
   sendTelegramScheduleSummary,
   testBrandTelegramBot,
 } from '../lib/telegram-api'
+import { refreshTelegramServerStatus } from '../lib/telegram-client'
 import { getAllTelegramBrandBots, getTelegramChatId, telegramEnvReady } from '../lib/telegram-env'
 import { uploadTikTok } from '../lib/tiktok-uploader'
 import { handleQueueCallback, useQueueRecommendationAt } from '../lib/video-queue'
@@ -174,7 +175,7 @@ function createInitialState(): FactoryState {
         chatId: getTelegramChatId() || DEFAULT_CONNECTIONS.telegram.chatId,
         bots: getAllTelegramBrandBots(),
         status: telegramEnvReady() ? 'connected' : 'demo',
-        botToken: getAllTelegramBrandBots().devology.botToken,
+        botToken: '',
       },
     },
     telegramLog: [],
@@ -197,7 +198,7 @@ function withTelegramFromEnv(base: FactoryState): FactoryState {
         chatId,
         bots,
         status: telegramEnvReady() ? 'connected' : base.connections.telegram.status,
-        botToken: bots.devology.botToken || base.connections.telegram.botToken,
+        botToken: '',
       },
     },
   }
@@ -219,6 +220,7 @@ export function FactoryProvider({ children }: { children: ReactNode }) {
     let unsub: ReturnType<typeof subscribeFactoryStateFromCloud> = null
 
     const boot = async () => {
+      await refreshTelegramServerStatus()
       if (!firebaseConfigured()) {
         setCloudSync('off')
         skipCloudPush.current = false
@@ -765,7 +767,7 @@ export function FactoryProvider({ children }: { children: ReactNode }) {
             chatId: chatId || s.connections.telegram.chatId,
             bots,
             status: telegramEnvReady() ? 'connected' : s.connections.telegram.status,
-            botToken: bots[enriched.brandId].botToken || s.connections.telegram.botToken,
+            botToken: '',
           },
         },
         telegramLog: [res.entry, ...s.telegramLog],
@@ -1041,45 +1043,42 @@ export function FactoryProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!tgStage || !tgSince) return
     const bot = getAllTelegramBrandBots()[PILOT_BRAND]
-    const chatId = getTelegramChatId()
-    if (!bot.botToken || !chatId) return
+    if (bot.status !== 'connected') return
     const minDate = Date.parse(tgSince) / 1000 - 3
     const timer = window.setInterval(async () => {
       if (tgBusy.current) return
       tgBusy.current = true
       try {
-        const updates = await fetchTelegramUpdates(bot.botToken, tgOffset.current)
+        const updates = await fetchTelegramUpdates(PILOT_BRAND, tgOffset.current, minDate)
         for (const u of updates) {
           tgOffset.current = u.update_id + 1
           const cq = u.callback_query
-          const date = cq?.message?.date ?? u.message?.date ?? 0
-          const chat = String(cq?.message?.chat.id ?? u.message?.chat.id ?? '')
-          if (chat !== chatId || date < minDate) continue
           const h = tgHandlers.current
           if (cq) {
             const d = cq.data ?? ''
+            if (d.startsWith('agent:')) continue
             if (d.startsWith('cf:q:')) {
               // Coda video: ✅ approva (→ scelta piattaforma, mai pubblicazione diretta) · 🔄 altro dalla coda
               const qr = await handleQueueCallback(d, h.videos)
-              await answerTelegramCallback(bot.botToken, cq.id, qr.answer)
+              await answerTelegramCallback(PILOT_BRAND, cq.id, qr.answer)
               if (qr.approveVideoId) await h.reply('si', undefined, qr.approveVideoId)
             } else if (d.startsWith('cancel_publish')) {
-              await answerTelegramCallback(bot.botToken, cq.id, 'Annullo la pubblicazione…')
+              await answerTelegramCallback(PILOT_BRAND, cq.id, 'Annullo la pubblicazione…')
               await h.cancel(d.split(':')[1])
             } else if (d === 'cf:si') {
-              await answerTelegramCallback(bot.botToken, cq.id, 'Ok, Sì registrato')
+              await answerTelegramCallback(PILOT_BRAND, cq.id, 'Ok, Sì registrato')
               await h.reply('si')
             } else if (d === 'cf:no') {
-              await answerTelegramCallback(bot.botToken, cq.id, 'No registrato: rifacimento')
+              await answerTelegramCallback(PILOT_BRAND, cq.id, 'No registrato: rifacimento')
               await h.reply('no', 'Rifacimento richiesto da Telegram')
             } else if (d === 'cf:tt') {
-              await answerTelegramCallback(bot.botToken, cq.id, 'TikTok scelto: scegli l’orario')
+              await answerTelegramCallback(PILOT_BRAND, cq.id, 'TikTok scelto: scegli l’orario')
               await h.choose('tiktok')
             } else if (d === 'cf:best' || d === 'cf:now') {
-              await answerTelegramCallback(bot.botToken, cq.id, d === 'cf:now' ? 'Pubblico ora…' : 'Programmo nell’orario migliore…')
+              await answerTelegramCallback(PILOT_BRAND, cq.id, d === 'cf:now' ? 'Pubblico ora…' : 'Programmo nell’orario migliore…')
               if (tgStage === 'timing') await h.timing(d === 'cf:now' ? 'now' : 'best')
             } else if (d.startsWith('cf:na:')) {
-              await answerTelegramCallback(bot.botToken, cq.id, 'Non connesso', true)
+              await answerTelegramCallback(PILOT_BRAND, cq.id, 'Non connesso', true)
             }
           } else if (u.message?.text) {
             const txt = u.message.text.trim()
