@@ -14,7 +14,7 @@ export const AGENT_PROFILES: Record<AgentId, AgentProfile> = {
     role: 'Operativo',
     subtitle: 'Produzione e revisione Beauty Suite',
     brandId: 'beauty-suite',
-    accent: '#E91E78',
+    accent: '#C02A56',
   },
   'manny-agent': {
     id: 'manny-agent',

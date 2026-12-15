@@ -27,7 +27,7 @@ export function AgentRoom() {
 
       <div className="agent-stage agent-stage-4">
         <svg className="agent-connections" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden>
-          <path className="flow-line" d="M500 78 C500 130, 170 140, 170 210" stroke="#E91E78" />
+          <path className="flow-line" d="M500 78 C500 130, 170 140, 170 210" stroke="#C02A56" />
           <path
             className="flow-line"
             d="M500 78 C500 130, 500 140, 500 210"

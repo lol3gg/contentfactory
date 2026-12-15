@@ -11,7 +11,7 @@ export type AgentRuntimeStatus = 'idle' | 'thinking' | 'working'
 export type AppTab = 'dashboard' | BrandId
 export type BrandView = 'overview' | 'queue' | 'archive' | 'settings'
 
-export type VideoFormatId = 'motion-2d' | '3d' | 'infographic' | 'talking-head' | 'split-compare'
+export type VideoFormatId = 'motion-2d' | '3d' | 'motion-editorial' | 'infographic' | 'talking-head' | 'split-compare'
 export type PersonalView = 'videos' | 'analytics'
 
 export type PersonalVideoStatus = 'draft' | 'ready_manual' | 'published_manual'
@@ -37,6 +37,8 @@ export interface BrandConfig {
   dailyTarget: number
   logoSrc?: string
   logoFallback?: string
+  /** Simbolo compatto, per la sidebar. */
+  logoMark?: string
 }
 
 export interface CreativeChecklist {
@@ -157,6 +159,8 @@ export interface VideoItem {
   /** File video reale servito da /public (es. /videos/xxx.mp4) */
   videoUrl?: string
   tiktokSchedule?: TikTokSchedule
+  /** Metriche salvate sul video pubblicato e sincronizzate con Firebase. */
+  performance?: PublishedPerformance
 }
 
 export interface ChatMessage {
@@ -191,6 +195,14 @@ export interface OutreachContact {
   status: 'da_contattare' | 'in_contatto' | 'interessato' | 'non_interessato'
   notes: string
   demo: true
+}
+
+/** Metriche di un video pubblicato. completionRate è una percentuale 0–100. */
+export interface PublishedPerformance {
+  views: number
+  completionRate: number
+  shares: number
+  followersGained: number
 }
 
 export interface BrandEditableSettings {

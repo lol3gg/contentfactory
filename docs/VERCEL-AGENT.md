@@ -23,6 +23,7 @@
 | `TELEGRAM_WEBHOOK_SECRET_DEVOLOGY` | |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | JSON service account (Firebase Console → Project settings → Service accounts) |
 | `FIREBASE_STORAGE_BUCKET` | `content-factory-46bfc.firebasestorage.app` |
+| `FIREBASE_DATABASE_URL` | `https://content-factory-46bfc-default-rtdb.firebaseio.com` |
 | `FIREBASE_WORKSPACE_ID` | `main` |
 | `ELEVENLABS_API_KEY` | TTS ElevenLabs (Secret, mai nel client) |
 | `ELEVENLABS_VOICE_ID` | Voce default: `tnSpp4vdxKPjI9w0GnoV` ([profilo voce](https://elevenlabs.io/voices/tnSpp4vdxKPjI9w0GnoV)); se assente in env usa lo stesso ID in codice |
@@ -46,6 +47,8 @@ Tutte richiedono `x-api-key: <CF_AGENT_API_KEY>`.
 - **POST** `/api/queue/add` — JSON o `multipart/form-data` (`brand`, `title`, `topic`/`argomento`, `video` file o `videoUrl`)
 - **GET** `/api/queue?brand=beauty-suite`
 - **POST** `/api/queue/status` — `{ "id", "status": "in_coda|approvato|pubblicato|annullato", "post_url"? }`
+- **GET** `/api/brand/beauty-suite/direttive` — direttive creative Beauty Suite (markdown, sola lettura)
+- **GET** `/api/brand/beauty-suite/analytics` — visualizzazioni, completamenti, condivisioni e follower dei video pubblicati
 
 ## Webhook Telegram
 

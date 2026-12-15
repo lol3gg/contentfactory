@@ -1,17 +1,21 @@
 import type { BrandConfig, BrandId, CreativeChecklist } from '../types'
+import { BEAUTY_COLORS, BEAUTY_LOGO_FULL, BEAUTY_LOGO_MARK } from './beauty-colors'
 
 export const BRANDS: Record<BrandId, BrandConfig> = {
   'beauty-suite': {
     id: 'beauty-suite',
     name: 'Beauty Suite',
-    shortName: 'Beauty',
+    shortName: 'Beauty Suite',
     tagline: 'Gestionale centri estetici',
     audience: 'Titolari di centri estetici',
-    accent: '#E91E78',
-    accentDark: '#C41864',
-    accentSoft: 'rgba(233, 30, 120, 0.12)',
+    accent: BEAUTY_COLORS.primary,
+    accentDark: BEAUTY_COLORS.deep,
+    accentSoft: BEAUTY_COLORS.soft,
     inkOnAccent: '#FFFFFF',
     dailyTarget: 1,
+    logoSrc: BEAUTY_LOGO_FULL,
+    logoFallback: BEAUTY_LOGO_MARK,
+    logoMark: BEAUTY_LOGO_MARK,
   },
   'manny-flow': {
     id: 'manny-flow',
