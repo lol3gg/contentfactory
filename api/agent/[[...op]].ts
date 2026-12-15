@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { json, requireAgentKey } from '../_lib/http.js'
 import { runBeautyAnalytics } from '../_lib/analytics-agent.js'
+import { routeSegments } from '../_lib/route-op.js'
 import { agentApiKey } from '../_lib/server-env.js'
 
 function cronAllowed(req: VercelRequest): boolean {
@@ -10,11 +11,16 @@ function cronAllowed(req: VercelRequest): boolean {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  const [op] = routeSegments(req, '/api/agent')
+  const name = op || 'analytics'
+
+  if (name !== 'analytics') return json(res, 404, { error: 'Unknown agent op' })
+
   if (req.method !== 'GET' && req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' })
   const allowed = cronAllowed(req) || (agentApiKey() && String(req.headers['x-api-key'] ?? '') === agentApiKey())
   if (!allowed) {
     if (!requireAgentKey(req, res)) return
   }
   const result = await runBeautyAnalytics()
-  json(res, result.ok ? 200 : 500, result)
+  return json(res, result.ok ? 200 : 500, result)
 }
