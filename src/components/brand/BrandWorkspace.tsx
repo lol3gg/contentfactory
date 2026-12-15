@@ -43,7 +43,7 @@ export function BrandWorkspace() {
         </div>
         <div className="brand-view-actions">
           <span className="demo-chip">Supervisione · Brand → Piattaforma</span>
-          <button type="button" className="btn btn-primary" onClick={() => setActiveTab('agents')}>
+          <button type="button" className="btn btn-primary" onClick={() => setActiveTab(brandId)}>
             Invia idea a Grok Bot
           </button>
         </div>

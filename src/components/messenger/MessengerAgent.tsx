@@ -248,7 +248,7 @@ export function MessengerAgent() {
           (<code>@beautysuite01</code>) attivo e Instagram / Facebook <em>Non connesso</em> · <strong>3)</strong> solo dopo TikTok: cover,
           caption, hashtag e programmazione nello slot migliore, poi riepilogo su Telegram. Devology (<code>@devology_cf_bot</code>) e
           Manny Flow (<code>@maniflow_cf_bot</code>) restano in <strong>standby (0 video/giorno, espansione futura)</strong>. Credenziali in{' '}
-          <button type="button" className="link-btn" onClick={() => setActiveTab('connections')}>
+          <button type="button" className="link-btn" onClick={() => setActiveTab('dashboard')}>
             Collegamenti
           </button>{' '}
           da <code>.env.local</code>.

@@ -154,7 +154,7 @@ function createInitialState(): FactoryState {
   return {
     activeBrandId: brandId,
     activePlatformId: 'tiktok',
-    activeTab: 'agents',
+    activeTab: 'dashboard',
     brandView: 'overview',
     selectedAgentId: 'grok-master',
     selectedVideoId: firstVideoForBrand(brandId, videos),
@@ -298,7 +298,7 @@ export function FactoryProvider({ children }: { children: ReactNode }) {
         ...s,
         activeBrandId,
         activePlatformId,
-        activeTab: 'brand',
+        activeTab: activeBrandId,
         brandView: 'overview',
         selectedVideoId: sorted[0]?.id ?? null,
         archiveVideoId: archive?.id ?? null,
@@ -307,19 +307,23 @@ export function FactoryProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const setActivePlatform = useCallback((activePlatformId: PlatformId | null) => {
-    setState((s) => ({ ...s, activePlatformId, activeTab: 'brand', brandView: 'overview' }))
+    setState((s) => ({ ...s, activePlatformId, activeTab: s.activeBrandId, brandView: 'overview' }))
   }, [])
 
   const setActiveTab = useCallback((activeTab: AppTab) => {
-    setState((s) => ({ ...s, activeTab }))
+    setState((s) => ({
+      ...s,
+      activeTab,
+      ...(activeTab !== 'dashboard' ? { activeBrandId: activeTab } : {}),
+    }))
   }, [])
 
   const setBrandView = useCallback((brandView: BrandView) => {
-    setState((s) => ({ ...s, brandView, activeTab: 'brand' }))
+    setState((s) => ({ ...s, brandView, activeTab: s.activeBrandId }))
   }, [])
 
   const setSelectedAgent = useCallback((selectedAgentId: AgentId) => {
-    setState((s) => ({ ...s, selectedAgentId, activeTab: 'agents' }))
+    setState((s) => ({ ...s, selectedAgentId }))
   }, [])
 
   const setSelectedVideoId = useCallback((selectedVideoId: string | null) => {
@@ -458,7 +462,7 @@ export function FactoryProvider({ children }: { children: ReactNode }) {
       selectedVideoId: video.id,
       activeBrandId: input.brandId,
       brandView: 'queue',
-      activeTab: 'brand',
+      activeTab: input.brandId,
     }))
     return video.id
   }, [])
@@ -1149,7 +1153,7 @@ export function FactoryProvider({ children }: { children: ReactNode }) {
   )
 
   const setPersonalView = useCallback((view: PersonalView) => {
-    setState((s) => ({ ...s, activeTab: 'personal', personal: { ...s.personal, view } }))
+    setState((s) => ({ ...s, personal: { ...s.personal, view } }))
   }, [])
 
   const setPersonalVideoId = useCallback((id: string | null) => {
@@ -1176,7 +1180,6 @@ export function FactoryProvider({ children }: { children: ReactNode }) {
     }
     setState((s) => ({
       ...s,
-      activeTab: 'personal',
       personal: {
         ...s.personal,
         view: 'videos',

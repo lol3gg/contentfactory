@@ -110,16 +110,22 @@ function applyLoopScopeOnce(state: FactoryState): FactoryState {
   }
 }
 
+function normalizeActiveTab(state: FactoryState): FactoryState['activeTab'] {
+  const t = state.activeTab as string
+  if (t === 'dashboard' || t === 'beauty-suite' || t === 'manny-flow' || t === 'devology') return t
+  if (t === 'brand' || t === 'agents' || t === 'messenger' || t === 'connections') return state.activeBrandId
+  return 'dashboard'
+}
+
 function normalizeState(state: FactoryState): FactoryState {
   const legacy = state.activeTab as string
-  const activeTab =
-    legacy === 'ops' || legacy === 'archive' || legacy === 'settings'
-      ? ('brand' as const)
-      : state.activeTab
+  const activeTab = normalizeActiveTab(state)
+  const activeBrandId =
+    activeTab === 'dashboard' ? state.activeBrandId : (activeTab as BrandId)
 
   const brandView =
     state.brandView ??
-    (legacy === 'archive' ? ('archive' as const) : legacy === 'settings' ? ('settings' as const) : ('queue' as const))
+    (legacy === 'archive' ? ('archive' as const) : legacy === 'settings' ? ('settings' as const) : ('overview' as const))
 
   const defaultsPersonal = createDefaultPersonalProfile()
   const videos = withBeautyNoShowVideo(withBeauty3dVideo(state.videos)).map((v) => ensureTargetScore(ensurePublishPackage(v)))
@@ -144,6 +150,7 @@ function normalizeState(state: FactoryState): FactoryState {
   return {
     ...state,
     activeTab,
+    activeBrandId,
     brandView,
     activePlatformId:
       state.activePlatformId ??
@@ -153,7 +160,10 @@ function normalizeState(state: FactoryState): FactoryState {
     archiveVideoId: keep(state.archiveVideoId),
     brandSettings: (['beauty-suite', 'manny-flow', 'devology'] as BrandId[]).reduce(
       (acc, id) => {
-        acc[id] = { ...DEFAULT_BRAND_SETTINGS[id], ...state.brandSettings?.[id] }
+        const merged = { ...DEFAULT_BRAND_SETTINGS[id], ...state.brandSettings?.[id] }
+        if (!merged.allowedFormats?.length) merged.allowedFormats = DEFAULT_BRAND_SETTINGS[id].allowedFormats
+        if (!merged.videoFormat) merged.videoFormat = merged.allowedFormats[0] ?? 'motion-2d'
+        acc[id] = merged
         return acc
       },
       {} as FactoryState['brandSettings'],

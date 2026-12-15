@@ -7,8 +7,11 @@ export type PlatformStatus = 'to_publish' | 'scheduled' | 'published'
 export type AgentId = 'grok-master' | 'beauty-agent' | 'manny-agent' | 'devology-agent'
 export type AgentRuntimeStatus = 'idle' | 'thinking' | 'working'
 
-export type AppTab = 'brand' | 'agents' | 'messenger' | 'personal' | 'outreach' | 'rules' | 'connections'
+/** Sidebar: dashboard globale o uno dei brand */
+export type AppTab = 'dashboard' | BrandId
 export type BrandView = 'overview' | 'queue' | 'archive' | 'settings'
+
+export type VideoFormatId = 'motion-2d' | '3d' | 'infographic' | 'talking-head' | 'split-compare'
 export type PersonalView = 'videos' | 'analytics'
 
 export type PersonalVideoStatus = 'draft' | 'ready_manual' | 'published_manual'
@@ -192,13 +195,20 @@ export interface OutreachContact {
 
 export interface BrandEditableSettings {
   dailyTarget: number
-  toneNotes: string
-  targetNotes: string
   preferredWindows: string
   channelPrefs: Record<PlatformId, boolean>
   autoPublishAtBestTime: boolean
-  /** Orario generazione automatica giornaliera (HH:mm, ora italiana) */
   generationTime?: string
+  /** Formato video attivo per il brand */
+  videoFormat: VideoFormatId
+  allowedFormats: VideoFormatId[]
+  /** Identità visiva (solo sezione brand) */
+  accentOverride?: string
+  fontFamily?: string
+  logoUrl?: string
+  /** Legacy — non mostrato in UI */
+  toneNotes?: string
+  targetNotes?: string
 }
 
 export interface SocialConnection {

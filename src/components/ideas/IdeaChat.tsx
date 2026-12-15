@@ -34,7 +34,7 @@ export function IdeaChat({ brandId: brandIdProp }: Props) {
     e.preventDefault()
     if (!draft.trim()) return
     setSelectedAgent('grok-master')
-    setActiveTab('agents')
+    setActiveTab(brandId)
     submitIdea(brandId, draft)
     setDraft('')
   }
@@ -46,7 +46,7 @@ export function IdeaChat({ brandId: brandIdProp }: Props) {
 
   function openQueue() {
     setActiveBrand(brandId)
-    setActiveTab('brand')
+    setActiveTab(brandId)
     setBrandView('queue')
   }
 

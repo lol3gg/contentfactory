@@ -1,4 +1,6 @@
 import { DAILY_GENERATION_TIME, PILOT_SCOPE } from './loop-scope'
+import { DEFAULT_FORMATS_BY_BRAND } from './video-formats'
+import type { VideoFormatId } from '../types'
 import type {
   BrandEditableSettings,
   BrandId,
@@ -7,34 +9,30 @@ import type {
   SocialConnection,
 } from '../types'
 
-export function defaultBrandSettings(dailyTarget = 2): BrandEditableSettings {
+export function defaultBrandSettings(dailyTarget = 2, brandId?: keyof typeof DEFAULT_FORMATS_BY_BRAND): BrandEditableSettings {
+  const allowed = (brandId ? DEFAULT_FORMATS_BY_BRAND[brandId] : ['motion-2d']) as VideoFormatId[]
   return {
     dailyTarget,
-    toneNotes: '',
-    targetNotes: '',
     preferredWindows: 'Lun–Ven · 08:00–09:30 · 12:30–13:30 · 18:00–20:00',
     channelPrefs: { instagram: true, tiktok: true, facebook: true },
     autoPublishAtBestTime: true,
+    videoFormat: allowed[0] ?? 'motion-2d',
+    allowedFormats: [...allowed],
+    fontFamily: 'DM Sans',
   }
 }
 
 export const DEFAULT_BRAND_SETTINGS: Record<BrandId, BrandEditableSettings> = {
   'beauty-suite': {
-    ...defaultBrandSettings(PILOT_SCOPE['beauty-suite'].dailyTarget),
+    ...defaultBrandSettings(PILOT_SCOPE['beauty-suite'].dailyTarget, 'beauty-suite'),
     channelPrefs: { ...PILOT_SCOPE['beauty-suite'].channelPrefs },
     generationTime: DAILY_GENERATION_TIME,
-    toneNotes: 'Diretto ai titolari di centri estetici. Pain → fix, zero fluff.',
-    targetNotes: 'Titolari centri estetici · agenda, pricing, KPI salone.',
   },
   'manny-flow': {
-    ...defaultBrandSettings(PILOT_SCOPE['manny-flow'].dailyTarget),
-    toneNotes: 'Tono cantiere: concreto, timbri, costi e ore.',
-    targetNotes: 'Titolari imprese edili · rapportini, SAL, documentazione.',
+    ...defaultBrandSettings(PILOT_SCOPE['manny-flow'].dailyTarget, 'manny-flow'),
   },
   devology: {
-    ...defaultBrandSettings(PILOT_SCOPE.devology.dailyTarget),
-    toneNotes: 'Pragmatico e trasparente: “parli con chi sviluppa”. Niente template.',
-    targetNotes: 'PMI B2B stanche di Excel/WhatsApp · software su misura e automazioni AI.',
+    ...defaultBrandSettings(PILOT_SCOPE.devology.dailyTarget, 'devology'),
   },
 }
 

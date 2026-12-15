@@ -13,7 +13,7 @@ export function AgentRail() {
     <section className="panel pad agent-rail">
       <div className="section-head" style={{ padding: 0, marginBottom: 12 }}>
         <h2>Sala Agenti · live</h2>
-        <button type="button" className="btn btn-ghost" onClick={() => setActiveTab('agents')}>
+        <button type="button" className="btn btn-ghost" onClick={() => setActiveTab('dashboard')}>
           Apri sala
         </button>
       </div>

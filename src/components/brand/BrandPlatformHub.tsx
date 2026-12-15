@@ -278,7 +278,7 @@ export function BrandPlatformHub() {
               <p className="muted">
                 Collega la piattaforma in Collegamenti per pubblicare e leggere analytics live (ora: demo / off).
               </p>
-              <button type="button" className="btn btn-primary" onClick={() => setActiveTab('connections')}>
+              <button type="button" className="btn btn-ghost" onClick={() => setActiveTab(brandId)}>
                 Vai a Collegamenti
               </button>
             </div>
@@ -293,7 +293,7 @@ export function BrandPlatformHub() {
                   <span className="tiny muted">Slot previsto</span>
                   <strong>{tgStatus && tgStatus.slot}</strong>
                 </div>
-                <button type="button" className="btn btn-ghost" onClick={() => setActiveTab('messenger')}>
+                <button type="button" className="btn btn-ghost" onClick={() => setActiveTab(brandId)}>
                   Apri Telegram conferma
                 </button>
               </div>
