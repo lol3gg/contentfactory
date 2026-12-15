@@ -2609,6 +2609,10 @@ h1, h2, h3, h4 { font-stretch: 100%; }
 .cf-pill-bad { border-color: #fecaca; background: #fef2f2; color: #991b1b; }
 .cf-pill-off { border-color: #e2e8f0; background: #f1f5f9; color: #64748b; }
 .cf-status-hint { margin: 0.65rem 0 0; color: #64748b; }
+.cf-main-pad { padding: 0 2rem; }
+.cf-main-pad .cf-status-bar { margin-top: 1rem; }
+.cf-build-id { margin: 0.2rem 0 0; }
+.cf-build-tag { font-weight: 400; color: #94a3b8; }
 .cf-page { padding: 1.5rem 2rem 2.5rem; max-width: 1200px; }
 .cf-hero-row { display: flex; align-items: center; gap: 1rem; }
 .cf-hero h2 { margin: 0; }

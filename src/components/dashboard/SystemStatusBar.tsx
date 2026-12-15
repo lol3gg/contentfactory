@@ -39,7 +39,9 @@ export function SystemStatusBar() {
   return (
     <section className="cf-status-bar panel pad" aria-label="Stato servizi">
       <div className="cf-status-row">
-        <span className="cf-status-title">Online</span>
+        <span className="cf-status-title">
+          Online <span className="cf-build-tag">· build {__CF_BUILD_ID__}</span>
+        </span>
         <a
           className="cf-status-link tiny"
           href="https://contentfactory-iota.vercel.app"

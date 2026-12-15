@@ -1,5 +1,7 @@
 /// <reference types="vite/client" />
 
+declare const __CF_BUILD_ID__: string
+
 interface ImportMetaEnv {
   readonly VITE_FIREBASE_ENABLED?: string
   readonly VITE_FIREBASE_API_KEY?: string

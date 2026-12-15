@@ -4,7 +4,6 @@ import { formatWhen } from '../../lib/format'
 import { useVideoQueue } from '../../lib/video-queue'
 import type { BrandId, VideoItem } from '../../types'
 import { useFactory } from '../../store/FactoryContext'
-import { SystemStatusBar } from './SystemStatusBar'
 
 const BRAND_ORDER: BrandId[] = ['beauty-suite', 'manny-flow', 'devology']
 
@@ -31,8 +30,6 @@ export function GlobalDashboard() {
           </div>
         </div>
       </section>
-
-      <SystemStatusBar />
 
       <div className="cf-dash-grid">
         {BRAND_ORDER.map((id) => {

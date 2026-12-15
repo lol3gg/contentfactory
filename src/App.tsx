@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { BrandPage } from './components/brand/BrandPage'
 import { GlobalDashboard } from './components/dashboard/GlobalDashboard'
+import { SystemStatusBar } from './components/dashboard/SystemStatusBar'
 import { Sidebar } from './components/layout/Sidebar'
 import { TopBar } from './components/layout/TopBar'
 import { BRANDS } from './data/brands'
@@ -35,6 +36,9 @@ function Shell() {
       <Sidebar />
       <div className="main">
         <TopBar />
+        <div className="cf-main-pad">
+          <SystemStatusBar />
+        </div>
         {state.activeTab === 'dashboard' && <GlobalDashboard />}
         {routeBrand && <BrandPage brandId={routeBrand} />}
       </div>
