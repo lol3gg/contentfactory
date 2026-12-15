@@ -68,3 +68,7 @@ export const ELEVENLABS_DEFAULT_VOICE_ID = 'tnSpp4vdxKPjI9w0GnoV'
 export function elevenlabsDefaultVoiceId(): string {
   return env('ELEVENLABS_VOICE_ID') || ELEVENLABS_DEFAULT_VOICE_ID
 }
+
+export function heygenApiKey(): string {
+  return env('HEYGEN_API_KEY')
+}

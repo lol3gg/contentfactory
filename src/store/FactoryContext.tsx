@@ -90,9 +90,19 @@ export interface PersonalVideoInput {
   durationSec?: number
 }
 
+function cloudSyncErrorHint(err: unknown): string {
+  const code = (err as { code?: string })?.code
+  if (code === 'PERMISSION_DENIED') {
+    return 'Regole RTDB non pubblicate: apri la console Firebase e applica database.rules.json (workspaces).'
+  }
+  if (typeof code === 'string' && code) return code
+  return 'Connessione Firebase non riuscita.'
+}
+
 interface FactoryContextValue {
   state: FactoryState
   cloudSync: CloudSyncStatus
+  cloudSyncHint: string
   brandVideos: FactoryState['videos']
   setActiveBrand: (id: BrandId) => void
   setActivePlatform: (id: PlatformId | null) => void
@@ -213,6 +223,7 @@ export function FactoryProvider({ children }: { children: ReactNode }) {
   const [cloudSync, setCloudSync] = useState<CloudSyncStatus>(() =>
     firebaseConfigured() ? 'loading' : 'off',
   )
+  const [cloudSyncHint, setCloudSyncHint] = useState('')
   const skipCloudPush = useRef(true)
   const cloudSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -245,9 +256,13 @@ export function FactoryProvider({ children }: { children: ReactNode }) {
             if (!next) return
             setState(withTelegramFromEnv(next))
           },
-          () => setCloudSync('error'),
+          (err) => {
+            setCloudSyncHint(cloudSyncErrorHint(err))
+            setCloudSync('error')
+          },
         )
-      } catch {
+      } catch (err) {
+        setCloudSyncHint(cloudSyncErrorHint(err))
         setCloudSync('error')
       } finally {
         skipCloudPush.current = false
@@ -1279,6 +1294,7 @@ export function FactoryProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       cloudSync,
+      cloudSyncHint,
       brandVideos,
       setActiveBrand,
       setActivePlatform,
@@ -1322,6 +1338,7 @@ export function FactoryProvider({ children }: { children: ReactNode }) {
     [
       state,
       cloudSync,
+      cloudSyncHint,
       brandVideos,
       setActiveBrand,
       setActivePlatform,

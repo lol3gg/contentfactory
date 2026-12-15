@@ -29,6 +29,14 @@
 
 **ElevenLabs:** `GET /api/elevenlabs/status` (pubblico, solo `configured`), `POST /api/elevenlabs/tts` e `GET /api/elevenlabs/voices` con `x-api-key: CF_AGENT_API_KEY`.
 
+| `HEYGEN_API_KEY` | Video avatar HeyGen (Secret) |
+
+**HeyGen:** `GET /api/heygen/status` (pubblico: `configured`, `live`), `POST /api/heygen/generate`, `GET /api/heygen/video?videoId=`, `GET /api/heygen/avatars` con `x-api-key`.
+
+**Dev locale (`npm run dev`):** le route `/api/*` sono in proxy verso `https://contentfactory-iota.vercel.app` (override con `VITE_DEV_API_PROXY`). Per API 100% locali: `npx vercel dev`.
+
+**Firebase sync:** pubblica `database.rules.json` (RTDB). Link diretto regole: [console RTDB](https://console.firebase.google.com/project/content-factory-46bfc/database/content-factory-46bfc-default-rtdb/rules).
+
 Rimuovi da Vercel tutte le `VITE_TELEGRAM_*` se ancora presenti.
 
 ## API agente

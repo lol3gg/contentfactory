@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:full": "vercel dev",
     "build": "tsc -b && vite build && node scripts/verify-no-client-secrets.mjs",
     "set-telegram-webhook": "node scripts/set-telegram-webhook.mjs",
     "lint": "oxlint",

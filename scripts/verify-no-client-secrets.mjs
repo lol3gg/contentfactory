@@ -10,6 +10,7 @@ const banned = [
   /sk_[a-f0-9]{20,}/i,
   /xi-api-key/i,
   /api\.elevenlabs\.io/,
+  /api\.heygen\.com/,
 ]
 
 let failed = false
